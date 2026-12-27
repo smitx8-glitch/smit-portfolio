@@ -100,68 +100,29 @@ body {
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
-/* Originkit Tiles Loader */
-.tiles-loader {
+/* Video Preloader */
+.video-loader {
   position: fixed;
   inset: 0;
   z-index: 120;
-  isolation: isolate;
-  container-type: size;
-  pointer-events: auto;
+  background: #000;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.65s ease;
 }
 
-.tiles-loader.is-done {
+.video-loader.is-done {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
 }
 
-.tiles-grid {
-  position: absolute;
-  inset: 0;
-}
-
-.tiles-cell {
-  position: absolute;
-  background: #1A1818;
-  will-change: transform;
-}
-
-.tiles-paper {
-  position: absolute;
-  inset: 0;
-  background: #E8E4E0;
-  will-change: opacity;
-}
-
-.tiles-count {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  mix-blend-mode: difference;
-  color: #fff;
-  pointer-events: none;
-  white-space: nowrap;
-  font-family: 'Instrument Serif', 'Times New Roman', Times, serif;
-  font-size: min(30cqh, 40cqw);
-  font-variant-numeric: tabular-nums;
-  opacity: 0;
-}
-
-.tiles-count__inner {
-  display: inline-flex;
-  align-items: flex-start;
-}
-
-.tiles-count__pct {
-  font-size: 0.3em;
-  font-style: italic;
-  margin-top: 0.9em;
-  margin-left: 0.08em;
+.video-loader__vid {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* Hero Staggered Reveal */
