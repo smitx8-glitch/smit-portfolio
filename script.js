@@ -7,101 +7,29 @@
   window.scrollTo(0, 0);
   window.addEventListener('load', () => window.scrollTo(0, 0));
 
-  // 0. Originkit Tiles Loader (Forced 1 -> 100% wait in seconds + diagonal wave reveal)
+  // 0. Video Preloader
   const preloader = document.getElementById('preloader');
-  const tilesGrid = document.getElementById('tilesGrid');
-  const tilesCount = document.getElementById('tilesCount');
-  const tilesNum = document.getElementById('tilesNum');
+  const loaderVideo = document.getElementById('loaderVideo');
 
-  if (preloader && tilesGrid) {
-    const WAIT_SECONDS = 1.8; // Forced waiting time in seconds (1% -> 100%)
-    const REVEAL_S = 0.55;
-    const INK_WINDOW = 0.14;
-
-    const edRand = (seed) => {
-      let a = seed >>> 0;
-      return () => {
-        a = (a + 0x6d2b79f5) >>> 0;
-        let t = a;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
+  if (preloader && loaderVideo) {
+    let finished = false;
+    const finishLoader = () => {
+      if (finished) return;
+      finished = true;
+      document.body.classList.add('ready');
+      preloader.classList.add('is-done');
     };
 
-    const edSeg = (v, a, b) => Math.max(0, Math.min(1, (v - a) / Math.max(0.0001, b - a)));
-    const edOutCubic = (x) => 1 - Math.pow(1 - x, 3);
-    const edInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    loaderVideo.addEventListener('ended', finishLoader);
+    loaderVideo.addEventListener('error', finishLoader);
 
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const tilePx = Math.max(32, Math.min(w, h) / 7);
-    const cols = Math.max(2, Math.round(w / tilePx));
-    const rows = Math.max(2, Math.round(h / tilePx));
-    const count = cols * rows;
-
-    const rng = edRand(42);
-    const order = Array.from({ length: count }, () => rng() * (1 - INK_WINDOW));
-    const tileEls = [];
-    const paperEls = [];
-
-    for (let i = 0; i < count; i++) {
-      const c = i % cols;
-      const r = Math.floor(i / cols);
-      const cell = document.createElement('div');
-      cell.className = 'tiles-cell';
-      cell.style.left = `${(c * 100) / cols}%`;
-      cell.style.top = `${(r * 100) / rows}%`;
-      cell.style.width = `calc(${100 / cols}% + 1px)`;
-      cell.style.height = `calc(${100 / rows}% + 1px)`;
-
-      const paper = document.createElement('div');
-      paper.className = 'tiles-paper';
-      cell.appendChild(paper);
-      tilesGrid.appendChild(cell);
-
-      tileEls.push(cell);
-      paperEls.push(paper);
+    const playPromise = loaderVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(finishLoader);
     }
 
-    let startMs = null;
-    let revealed = false;
-
-    function tickTiles(now) {
-      if (!startMs) startMs = now;
-      const t = (now - startMs) / 1000;
-      const progress = Math.min(1, t / WAIT_SECONDS);
-      const reveal = progress >= 1 ? Math.min(1, (t - WAIT_SECONDS) / REVEAL_S) : 0;
-
-      for (let i = 0; i < count; i++) {
-        paperEls[i].style.opacity = String(1 - edSeg(progress, order[i], order[i] + INK_WINDOW));
-        const c = i % cols;
-        const r = Math.floor(i / cols);
-        const d = 0.5 * (cols > 1 ? c / (cols - 1) : 0) + 0.5 * (rows > 1 ? (rows - 1 - r) / (rows - 1) : 0);
-        const e = edInOutCubic(edSeg(reveal, d * 0.55, d * 0.55 + 0.45));
-        tileEls[i].style.transform = `scale(${1 - e})`;
-      }
-
-      const pct = Math.max(1, Math.min(100, Math.round(progress * 100)));
-      if (tilesNum && tilesNum.textContent !== String(pct)) {
-        tilesNum.textContent = String(pct);
-      }
-      if (tilesCount) {
-        tilesCount.style.opacity = String(edOutCubic(edSeg(t, 0.08, 0.6)) * (1 - edSeg(reveal, 0, 0.15)));
-      }
-
-      if (reveal >= 1) {
-        if (!revealed) {
-          revealed = true;
-          document.body.classList.add('ready');
-          preloader.classList.add('is-done');
-        }
-        return;
-      }
-      requestAnimationFrame(tickTiles);
-    }
-
-    requestAnimationFrame(tickTiles);
+    // Safety fallback in case video stalls or exceeds 5.5s
+    setTimeout(finishLoader, 5500);
   } else {
     document.body.classList.add('ready');
   }
