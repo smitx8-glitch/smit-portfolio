@@ -11,14 +11,9 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Originkit Tiles Loader (1% -> 100% forced wait, then diagonal wave reveal) -->
-  <div class="tiles-loader" id="preloader" aria-hidden="true">
-    <div class="tiles-grid" id="tilesGrid"></div>
-    <div class="tiles-count" id="tilesCount">
-      <span class="tiles-count__inner">
-        <span id="tilesNum">1</span><span class="tiles-count__pct">%</span>
-      </span>
-    </div>
+  <!-- Video Preloader -->
+  <div class="video-loader" id="preloader" aria-hidden="true">
+    <video class="video-loader__vid" id="loaderVideo" src="loader.mp4" autoplay muted playsinline preload="auto"></video>
   </div>
 
   <!-- Hanging Pull-Cord Dark Mode Switch -->
