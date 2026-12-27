@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smit — Videographer, Photographer &amp; Visual Editor</title>
+  <meta name="description" content="Smit is an independent videographer, photographer, video editor, motion designer, and live broadcast specialist working worldwide." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Originkit Tiles Loader (1% -> 100% forced wait, then diagonal wave reveal) -->
+  <div class="tiles-loader" id="preloader" aria-hidden="true">
+    <div class="tiles-grid" id="tilesGrid"></div>
+    <div class="tiles-count" id="tilesCount">
+      <span class="tiles-count__inner">
+        <span id="tilesNum">1</span><span class="tiles-count__pct">%</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Hanging Pull-Cord Dark Mode Switch -->
+  <div class="cord" id="pullCordWrap" aria-label="Toggle dark mode">
+    <canvas id="pullCordCanvas" width="340" height="520"></canvas>
+    <button class="cord__hit" id="pullCordBtn" type="button" role="switch" aria-checked="false" aria-label="Pull cord to toggle dark mode" title="Drag or click the cord for dark mode"></button>
+  </div>
+
+  <!-- Fixed Header -->
+  <header class="hdr" id="siteHeader">
+    <div class="hdr__inner">
+      <button class="chip menu-btn" id="menuOpenBtn" type="button" aria-expanded="false" aria-controls="menuOverlay">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <span>MENU</span>
+      </button>
+
+      <nav class="hdr__nav" aria-label="Primary navigation">
+        <a href="#home">Home</a>
+        <a href="#works">Work</a>
+        <a href="#about">My story</a>
+        <button type="button" class="hdr__nav-btn" data-open-hire>Contact</button>
+      </nav>
+
+      <div class="chip clock" id="clockChip">
+        <span class="clock__label">Local time</span>
+        <span class="clock__dot" aria-hidden="true">·</span>
+        <time id="liveClock">--:--</time>
+        <span class="clock__dot" aria-hidden="true">·</span>
+        <span id="liveDate">--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Screen Menu Overlay -->
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+    <div class="menu-overlay__inner">
+      <div class="menu-overlay__top">
+        <span class="menu-overlay__brand">Smit</span>
+        <button class="chip menu-btn" id="menuCloseBtn" type="button">
+          <span>CLOSE</span>
+        </button>
+      </div>
+
+      <ol class="menu-overlay__list">
+        <li><a href="#home" data-menu-link><span class="num">01</span><span>Home</span></a></li>
+        <li><button type="button" data-door-open="video-photo"><span class="num">02</span><span>Videography &amp; Photography</span></button></li>
+        <li><button type="button" data-door-open="video-editing"><span class="num">03</span><span>Video Editing</span></button></li>
+        <li><button type="button" data-door-open="graphic-design"><span class="num">04</span><span>Graphic Design</span></button></li>
+        <li><button type="button" data-door-open="motion-graphics"><span class="num">05</span><span>Motion Graphics</span></button></li>
+        <li><button type="button" data-door-open="live-broadcasting"><span class="num">06</span><span>Live Broadcasting</span></button></li>
+        <li><button type="button" data-door-open="event-coverage"><span class="num">07</span><span>Event Coverage</span></button></li>
+        <li><button type="button" data-door-open="drone-shots"><span class="num">08</span><span>Drone Shots</span></button></li>
+        <li><button type="button" data-door-open="photo-editing"><span class="num">09</span><span>Photo Editing</span></button></li>
+        <li><a href="#about" data-menu-link><span class="num">10</span><span>My story</span></a></li>
+        <li><button type="button" data-open-hire><span class="num">11</span><span>Contact</span></button></li>
+      </ol>
+
+      <div class="menu-overlay__foot">
+        <div class="menu-overlay__time">Local time — <span id="menuClock">--:--</span></div>
+        <button class="pill pill--dark pill--arrow" type="button" data-open-hire>
+          <span class="pill__text">Hire me</span>
+          <span class="pill__badge" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: Hero -->
+  <main>
+    <section class="hero" id="home">
+      <div class="hero__shell">
+        <div class="hero__grid">
+          <div class="hero__left">
+            <div class="eyebrow rv" style="--d:180ms;">
+              <span class="eyebrow__dot" aria-hidden="true"></span>
+              <span>Independent Freelancer</span>
+            </div>
+
+            <h1 class="h1">
+              <span class="line"><span style="--d:250ms;">Hi, I'm Smit.</span></span>
+              <span class="h1__row">
+                <span class="line"><span class="soft" style="--d:370ms;">I am a</span></span>
+                <button class="cal rv" id="flipCal" type="button" aria-label="Cycle role" style="--d:500ms;">
+                  <span class="cal__body">
+                    <span class="cal__stack">
+                      <span class="cal__rings" aria-hidden="true">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="cal__page" data-under>
+                        <span class="cal__role" id="calUnderRole">Videographer</span>
+                        <span class="cal__count" id="calUnderCount">01 / 09</span>
+                      </span>
+                      <span class="cal__leaf" id="calLeaf">
+                        <span class="cal__face">
+                          <span class="cal__role" id="calRole">Videographer</span>
+                          <span class="cal__count" id="calCount">01 / 09</span>
+                        </span>
+                        <span class="cal__rear" aria-hidden="true"></span>
+                        <span class="cal__shade" aria-hidden="true"></span>
+                      </span>
+                    </span>
+                    <span class="cal__stand" aria-hidden="true"></span>
+                  </span>
+                </button>
+              </span>
+            </h1>
+
+            <div class="ctas rv" style="--d:700ms;">
+              <button class="pill pill--dark pill--arrow" type="button" data-open-hire>
+                <span class="pill__text">Hire me</span>
+                <span class="pill__badge" aria-hidden="true">→</span>
+              </button>
+              <a class="pill pill--outline" href="#works">
+                <span class="pill__in">See my work</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero__stage">
+            <div class="fig">
+              <svg class="fig__img" viewBox="0 0 801 1033" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome portrait of Smit">
+                <defs>
+                  <linearGradient id="suitGrad" x1="400" y1="540" x2="400" y2="1033" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#2c2928" />
+                    <stop offset="100%" stop-color="#111010" />
+                  </linearGradient>
+                  <linearGradient id="skinGrad" x1="400" y1="160" x2="400" y2="520" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#d6d1cc" />
+                    <stop offset="100%" stop-color="#9e9791" />
+                  </linearGradient>
+                  <radialGradient id="stageHalo" cx="50%" cy="42%" r="50%">
+                    <stop offset="0%" stop-color="rgba(26,24,24,0.08)" />
+                    <stop offset="100%" stop-color="rgba(26,24,24,0)" />
+                  </radialGradient>
+                </defs>
+                <ellipse cx="400" cy="480" rx="350" ry="425" fill="url(#stageHalo)" />
+                <path d="M62 1033C74 790 155 625 268 582L325 560H476L533 582C646 625 727 790 739 1033H62Z" fill="url(#suitGrad)" />
+                <path d="M322 560L400 725L479 560H322Z" fill="#e6e2de" />
+                <path d="M342 560L400 662L459 560" stroke="#b5aeaa" stroke-width="4" />
+                <rect x="334" y="468" width="133" height="115" rx="40" fill="#8b847f" />
+                <path d="M248 320C248 212 314 156 400 156C486 156 552 212 552 320C552 432 488 504 400 504C312 504 248 432 248 320Z" fill="url(#skinGrad)" />
+                <path d="M244 312C238 206 306 128 402 128C496 128 562 204 554 308C536 244 488 212 416 212C338 212 272 242 244 312Z" fill="#1c1a19" />
+                <rect x="308" y="294" width="72" height="44" rx="14" stroke="#1c1a19" stroke-width="7" fill="rgba(255,255,255,0.12)" />
+                <rect x="421" y="294" width="72" height="44" rx="14" stroke="#1c1a19" stroke-width="7" fill="rgba(255,255,255,0.12)" />
+                <line x1="380" y1="312" x2="421" y2="312" stroke="#1c1a19" stroke-width="6" />
+                <circle cx="344" cy="316" r="6" fill="#1c1a19" />
+                <circle cx="457" cy="316" r="6" fill="#1c1a19" />
+                <path d="M400 326V374C400 382 392 387 386 387" stroke="#5b5551" stroke-width="5" stroke-linecap="round" />
+                <path d="M362 416C384 434 418 434 439 416" stroke="#3c3734" stroke-width="6" stroke-linecap="round" />
+                <path d="M356 472C382 486 418 486 444 472" stroke="#7c7570" stroke-width="4" stroke-linecap="round" />
+              </svg>
+
+              <button class="fig__card" id="abilityBtn" type="button">
+                <span class="fig__card-dot" aria-hidden="true"></span>
+                <span>My ability card</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__bar rv" style="--d:860ms;">
+        <div class="hero__bar-inner">
+          <span>AVAILABLE FOR WORK</span>
+          <span>REMOTE-FIRST, WORLDWIDE</span>
+          <a class="nudge" href="#works">SCROLL TO EXPLORE ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Doors / Work -->
+    <section class="doors pre" id="works">
+      <div class="doors__tex" aria-hidden="true"></div>
+      <div class="doors__shell">
+        <div class="doors__head">
+          <h2 class="paint">Magic happens behind the doors</h2>
+        </div>
+
+        <div class="doors__stage">
+          <div class="doors__row" id="doorsRow">
+            <!-- Door 1: Video Editing -->
+            <button class="doorway" type="button" data-door-open="video-editing" style="--door:#22304a; --door-dk:#1c2840; --k:0;">
+              <span class="doorway__lamp" aria-hidden="true"></span>
+              <span class="doorway__casing">
+                <span class="room" aria-hidden="true"></span>
+                <span class="door">
+                  <span class="door__flute" aria-hidden="true"></span>
+                  <span class="door__shade" aria-hidden="true"></span>
+                  <span class="plate">
+                    <i class="rivet rivet--tl"></i><i class="rivet rivet--tr"></i>
+                    <i class="rivet rivet--bl"></i><i class="rivet rivet--br"></i>
+                    <span>VIDEO<br />EDITING</span>
+                  </span>
+                  <span class="door__hint">Click to enter</span>
+                  <span class="handle" aria-hidden="true">
+                    <span class="handle__lever"></span>
+                    <span class="handle__key"></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+
+            <!-- Door 2: Photo Editing -->
+            <button class="doorway" type="button" data-door-open="photo-editing" style="--door:#4a3540; --door-dk:#3f2d37; --k:1;">
+              <span class="doorway__lamp" aria-hidden="true"></span>
+              <span class="doorway__casing">
+                <span class="room" aria-hidden="true"></span>
+                <span class="door">
+                  <span class="door__flute" aria-hidden="true"></span>
+                  <span class="door__shade" aria-hidden="true"></span>
+                  <span class="plate">
+                    <i class="rivet rivet--tl"></i><i class="rivet rivet--tr"></i>
+                    <i class="rivet rivet--bl"></i><i class="rivet rivet--br"></i>
+                    <span>PHOTO<br />EDITING</span>
+                  </span>
+                  <span class="door__hint">Click to enter</span>
+                  <span class="handle" aria-hidden="true">
+                    <span class="handle__lever"></span>
+                    <span class="handle__key"></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+
+            <!-- Door 3: Graphic Design -->
+            <button class="doorway" type="button" data-door-open="graphic-design" style="--door:#7a8670; --door-dk:#66705d; --k:2;">
+              <span class="doorway__lamp" aria-hidden="true"></span>
+              <span class="doorway__casing">
+                <span class="room" aria-hidden="true"></span>
+                <span class="door">
+                  <span class="door__flute" aria-hidden="true"></span>
+                  <span class="door__shade" aria-hidden="true"></span>
+                  <span class="plate">
+                    <i class="rivet rivet--tl"></i><i class="rivet rivet--tr"></i>
+                    <i class="rivet rivet--bl"></i><i class="rivet rivet--br"></i>
+                    <span>GRAPHIC<br />DESIGN</span>
+                  </span>
+                  <span class="door__hint">Click to enter</span>
+                  <span class="handle" aria-hidden="true">
+                    <span class="handle__lever"></span>
+                    <span class="handle__key"></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+
+            <!-- Door 4: Motion Graphics -->
+            <button class="doorway" type="button" data-door-open="motion-graphics" style="--door:#a4552c; --door-dk:#8c4826; --k:3;">
+              <span class="doorway__lamp" aria-hidden="true"></span>
+              <span class="doorway__casing">
+                <span class="room" aria-hidden="true"></span>
+                <span class="door">
+                  <span class="door__flute" aria-hidden="true"></span>
+                  <span class="door__shade" aria-hidden="true"></span>
+                  <span class="plate">
+                    <i class="rivet rivet--tl"></i><i class="rivet rivet--tr"></i>
+                    <i class="rivet rivet--bl"></i><i class="rivet rivet--br"></i>
+                    <span>MOTION<br />GRAPHICS</span>
+                  </span>
+                  <span class="door__hint">Click to enter</span>
+                  <span class="handle" aria-hidden="true">
+                    <span class="handle__lever"></span>
+                    <span class="handle__key"></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="doors__floor" aria-hidden="true"></div>
+    </section>
+
+    <!-- Section 3: My Story / Timeline -->
+    <section class="story" id="about" data-ch="0">
+      <div class="story__amb" aria-hidden="true">
+        <i class="amb-0"></i>
+        <i class="amb-1"></i>
+        <i class="amb-2"></i>
+        <i class="amb-3"></i>
+        <i class="amb-4"></i>
+      </div>
+      <div class="story__shell">
+        <div class="story__stage">
+          <div class="story__clock">
+            <div class="eyebrow">
+              <span class="eyebrow__dot" aria-hidden="true"></span>
+              <span>My story</span>
+            </div>
+            <h2 class="story__h">Let's go back in time.</h2>
+            <div class="story__yr" id="storyYear" aria-label="2026">
+              <span class="dg"><span class="dg__c" style="--d:2;"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+              <span class="dg"><span class="dg__c" style="--d:0;"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+              <span class="dg"><span class="dg__c" style="--d:2;"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+              <span class="dg"><span class="dg__c" style="--d:6;"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+            </div>
+            <div class="story__when" id="storyWhen">Oct 2026 — Now</div>
+            <div class="story__meter">
+              <svg class="story__rw" id="storyRw" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M3 3v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="story__count" id="storyCount">01 / 05</span>
+              <div class="story__bar"><b id="storyBarFill"></b></div>
+            </div>
+          </div>
+
+          <div class="story__line">
+            <div class="story__rail" aria-hidden="true">
+              <span class="story__dot is-now" id="storyDot"></span>
+            </div>
+
+            <article class="ch on" data-year="2026" data-when="Oct 2026 — Now" data-idx="01 / 05" data-ch="0" data-now="true">
+              <div class="ch__date">OCT 2026 — NOW</div>
+              <h3 class="ch__t">Independent freelancer</h3>
+              <div class="ch__org">Working for myself, remote-first</div>
+              <ul class="ch__b">
+                <li>Websites, iOS apps, interfaces and brand creatives, carried from the first sketch to launch.</li>
+                <li>Working directly with clients, wherever they are.</li>
+              </ul>
+            </article>
+
+            <article class="ch" data-year="2026" data-when="Jul 2026 — Sep 2026" data-idx="02 / 05" data-ch="1">
+              <div class="ch__date">JUL 2026 — SEP 2026</div>
+              <h3 class="ch__t">Graphic designer</h3>
+              <div class="ch__org">Himspring LLC</div>
+              <ul class="ch__b">
+                <li>Managed visual content across social media handles for real estate, luxury water bottle and clothing brands.</li>
+                <li>Designed social media creatives, stories and carousels in Adobe Illustrator, keeping every brand consistent across platforms.</li>
+              </ul>
+            </article>
+
+            <article class="ch" data-year="2026" data-when="Jan 2026 — Jun 2026" data-idx="03 / 05" data-ch="2">
+              <div class="ch__date">JAN 2026 — JUN 2026</div>
+              <h3 class="ch__t">UI/UX designer</h3>
+              <div class="ch__org">Quicko Pvt Ltd, Ahmedabad</div>
+              <ul class="ch__b">
+                <li>Designed website interfaces and user experiences in Figma, focused on usability, visual clarity and function.</li>
+                <li>Built no-code web pages and interactive financial tools in Framer, turning designs into working products.</li>
+              </ul>
+            </article>
+
+            <article class="ch" data-year="2025" data-when="Jan 2025 — May 2025" data-idx="04 / 05" data-ch="3">
+              <div class="ch__date">JAN 2025 — MAY 2025</div>
+              <h3 class="ch__t">Graphic designer intern</h3>
+              <div class="ch__org">WBT, Delhi · Remote</div>
+              <ul class="ch__b">
+                <li>Designed pitch decks and presentations that communicate ideas and business concepts clearly.</li>
+                <li>Created social media creatives and visual assets for branding, marketing and digital communication.</li>
+              </ul>
+            </article>
+
+            <article class="ch" data-year="2022" data-when="Jul 2022 — May 2026" data-idx="05 / 05" data-ch="4">
+              <div class="ch__date">JUL 2022 — MAY 2026</div>
+              <h3 class="ch__t">B.Tech, Computer Science</h3>
+              <div class="ch__org">Pandit Deendayal Energy University (PDEU)</div>
+              <ul class="ch__b">
+                <li>Four years of computer science: where it all started, with code in the classroom and design on the side.</li>
+                <li>Graduated in May 2026, with internships and real projects already under way.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 4: Footer / Contact -->
+  <footer class="sfw" id="contact-footer">
+    <div class="sf">
+      <div class="sf__shell">
+        <div class="sf__eye">
+          <span class="sf__eye-dot" aria-hidden="true"></span>
+          <span>AVAILABLE FOR NEW WORK</span>
+        </div>
+
+        <h2 class="sf__h">
+          <span>Need something built?</span>
+          <span class="sf__h-soft">Let's make it happen.</span>
+        </h2>
+
+        <p class="sf__p">
+          I'm available for freelance shoots and post-production: videography, photography, editing, motion graphics, live broadcasting, event coverage, and drone work.
+        </p>
+
+        <div class="sf__cta">
+          <button class="sf__btn" type="button" data-open-hire>
+            <span>Hire me</span>
+            <span class="sf__btn-badge" aria-hidden="true">→</span>
+          </button>
+          <a class="sf__ghost" href="#works">See my work</a>
+        </div>
+
+        <div class="sf__cols">
+          <div class="sf__col">
+            <div class="sf__col-h">Work</div>
+            <div class="sf__work-grid">
+              <button type="button" data-door-open="video-photo">Videography &amp; Photography</button>
+              <button type="button" data-door-open="video-editing">Video Editing</button>
+              <button type="button" data-door-open="graphic-design">Graphic Design</button>
+              <button type="button" data-door-open="motion-graphics">Motion Graphics</button>
+              <button type="button" data-door-open="live-broadcasting">Live Broadcasting</button>
+              <button type="button" data-door-open="event-coverage">Event Coverage</button>
+              <button type="button" data-door-open="drone-shots">Drone Shots</button>
+              <button type="button" data-door-open="photo-editing">Photo Editing</button>
+            </div>
+          </div>
+
+          <div class="sf__col">
+            <div class="sf__col-h">Navigate</div>
+            <div class="sf__links">
+              <a href="#home">Home</a>
+              <a href="#about">My story</a>
+              <button type="button" data-open-hire>Contact</button>
+            </div>
+          </div>
+
+          <div class="sf__col">
+            <div class="sf__col-h">Status</div>
+            <div class="sf__links sf__status">
+              <span>Available for work</span>
+              <span>Remote-first, worldwide</span>
+              <span>Local time · <span id="footerClock">--:--</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sf__word" aria-hidden="true">SMIT</div>
+
+        <div class="sf__bot">
+          <span>© 2026 Smit. Designed and built by Smit.</span>
+          <div class="sf__bot-right">
+            <button type="button" id="privacyBtn">Privacy &amp; credits</button>
+            <a href="#home">Back to top ↑</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Back to Top -->
+  <button class="top-btn" id="backToTopBtn" type="button" aria-label="Back to top">↑</button>
+
+  <!-- Cookie / Analytics Banner -->
+  <div class="ck" id="cookieBanner" role="dialog" aria-label="Analytics consent">
+    <p class="ck__text">May I count your visit with Google Analytics? It sets cookies. <button type="button" id="cookieDetailsBtn">Details</button></p>
+    <div class="ck__actions">
+      <button class="ck__no" id="cookieNoBtn" type="button">No thanks</button>
+      <button class="ck__yes" id="cookieYesBtn" type="button">Allow</button>
+    </div>
+  </div>
+
+  <!-- Passage Veil & Full-Screen Discipline Room (Zoom-in Target) -->
+  <div class="passage" id="passageVeil" aria-hidden="true"></div>
+  <section class="room-view" id="roomView" aria-hidden="true" aria-labelledby="roomViewTitle">
+    <div class="room-view__glow" aria-hidden="true"></div>
+    <canvas class="room-view__embers" id="roomEmbers" aria-hidden="true"></canvas>
+    <div class="room-view__inner">
+      <header class="room-view__top">
+        <button class="chip menu-btn" id="roomBackBtn" type="button">
+          <span>← BACK TO DOORS</span>
+        </button>
+        <a class="pill pill--dark pill--arrow" id="roomDriveFolderBtn" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">
+          <span class="pill__text">Google Drive Folder</span>
+          <span class="pill__badge" aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <div class="room-view__hero">
+        <div class="room-view__eyebrow" id="roomViewEyebrow">01 · WEB DEVELOPMENT</div>
+        <h2 class="room-view__title" id="roomViewTitle">Web Developer</h2>
+        <p class="room-view__sub" id="roomViewSub">End to end, from sketch to live site</p>
+        <div class="room-view__scope" id="roomViewScope"></div>
+      </div>
+
+      <div class="room-view__sec-head">
+        <h3>Selected Projects</h3>
+      </div>
+      <div class="proj-grid" id="roomProjectsGrid"></div>
+
+      <div class="room-view__foot">
+        <button class="pill pill--dark pill--arrow" type="button" data-open-hire>
+          <span class="pill__text">Start a project with Smit</span>
+          <span class="pill__badge" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Discipline Door Detail Modal -->
+  <div class="modal" id="doorModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="doorModalTitle">
+      <button class="modal__close" type="button" data-close-modal aria-label="Close">✕</button>
+      <div class="modal__eyebrow" id="doorModalEyebrow">DISCIPLINE</div>
+      <h3 class="modal__title" id="doorModalTitle">Web Developer</h3>
+      <p class="modal__sub" id="doorModalSub">End to end, from sketch to live site</p>
+      <ul class="modal__list" id="doorModalList"></ul>
+      <div class="modal__foot">
+        <button class="pill pill--dark pill--arrow" type="button" data-open-hire>
+          <span class="pill__text">Start a project</span>
+          <span class="pill__badge" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ability Card Modal (Loader -> Ornate Collectible Card) -->
+  <div class="modal ability-modal" id="abilityModal" aria-hidden="true">
+    <div class="modal__backdrop" id="abilityBackdrop"></div>
+
+    <!-- Step 1: Card Loader -->
+    <div class="ability-loader" id="abilityLoader" role="status" aria-live="polite">
+      <div class="ability-loader__name">SMIT</div>
+      <div class="ability-loader__bar"><i id="abilityLoaderBar"></i></div>
+      <div class="ability-loader__meta">
+        <span>LOADING THE CARD</span>
+        <span class="ability-loader__pct" id="abilityLoaderPct">0%</span>
+      </div>
+    </div>
+
+    <!-- Step 2: Final Ornate Collectible Card -->
+    <div class="tcg-wrap" id="abilityCardWrap">
+      <button class="tcg-close" type="button" data-close-modal aria-label="Close">✕</button>
+      <div class="tcg-card" id="tcgCard" role="dialog" aria-modal="true" aria-labelledby="tcgName">
+        <div class="tcg-face tcg-front">
+          <div class="tcg-holo" aria-hidden="true"></div>
+          <div class="tcg-header">
+            <span class="tcg-name" id="tcgName">Smit</span>
+          </div>
+
+          <div class="tcg-portrait">
+            <div class="tcg-bokeh" aria-hidden="true"></div>
+            <svg class="tcg-avatar" viewBox="0 0 801 760" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portrait of Smit">
+              <defs>
+                <linearGradient id="tcgSuit" x1="400" y1="490" x2="400" y2="760" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6b1d2f" />
+                  <stop offset="100%" stop-color="#380c17" />
+                </linearGradient>
+                <linearGradient id="tcgSkin" x1="400" y1="120" x2="400" y2="470" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e4c2ab" />
+                  <stop offset="100%" stop-color="#c3977c" />
+                </linearGradient>
+              </defs>
+              <path d="M90 760C106 585 178 495 282 462L335 444H466L519 462C623 495 695 585 711 760H90Z" fill="url(#tcgSuit)" />
+              <path d="M326 444L400 595L475 444H326Z" fill="#f6f3ef" />
+              <path d="M385 485L400 580L415 485L400 462Z" fill="#2b211f" />
+              <rect x="336" y="370" width="129" height="96" rx="36" fill="#bd8f73" />
+              <path d="M254 248C254 148 318 98 400 98C482 98 546 148 546 248C546 352 484 418 400 418C316 418 254 352 254 248Z" fill="url(#tcgSkin)" />
+              <path d="M248 242C242 140 308 72 402 72C494 72 558 138 550 238C532 178 486 148 416 148C340 148 276 176 248 242Z" fill="#1c1614" />
+              <rect x="312" y="226" width="70" height="42" rx="13" stroke="#1c1614" stroke-width="7" fill="rgba(255,255,255,0.12)" />
+              <rect x="419" y="226" width="70" height="42" rx="13" stroke="#1c1614" stroke-width="7" fill="rgba(255,255,255,0.12)" />
+              <line x1="382" y1="244" x2="419" y2="244" stroke="#1c1614" stroke-width="6" />
+              <circle cx="347" cy="247" r="6" fill="#1c1614" />
+              <circle cx="454" cy="247" r="6" fill="#1c1614" />
+              <path d="M400 256V300C400 308 392 313 386 313" stroke="#8b624b" stroke-width="5" stroke-linecap="round" />
+              <path d="M364 342C384 359 418 359 438 342" stroke="#5b392b" stroke-width="6" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <div class="tcg-ribbon" aria-hidden="true"><span></span></div>
+
+          <div class="tcg-stats">
+            <div class="tcg-row">
+              <span class="tcg-label">Video Editing</span>
+              <span class="tcg-pips" aria-label="95 out of 100"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></span>
+              <span class="tcg-val">95</span>
+            </div>
+            <div class="tcg-row">
+              <span class="tcg-label">Photo Editing</span>
+              <span class="tcg-pips" aria-label="90 out of 100"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></span>
+              <span class="tcg-val">90</span>
+            </div>
+            <div class="tcg-divider" aria-hidden="true"><span>◆</span></div>
+            <div class="tcg-row">
+              <span class="tcg-label">Graphic Design</span>
+              <span class="tcg-pips" aria-label="85 out of 100"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>
+              <span class="tcg-val">85</span>
+            </div>
+            <div class="tcg-row">
+              <span class="tcg-label">Motion Graphics</span>
+              <span class="tcg-pips" aria-label="85 out of 100"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>
+              <span class="tcg-val">85</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tcg-face tcg-back" aria-hidden="true">
+          <div class="tcg-back__inner">
+            <div class="tcg-back__crest">◆</div>
+            <div class="tcg-back__name">SMIT</div>
+            <div class="tcg-back__sub">VISUAL CREATOR · 2026</div>
+            <div class="tcg-back__hint">Drag to spin 360°</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-Step Hire Me Modal -->
+  <div class="modal" id="hireModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__card hire-card" role="dialog" aria-modal="true" aria-labelledby="hireTitle">
+      <button class="modal__close" type="button" data-close-modal aria-label="Close">✕</button>
+      <div class="modal__eyebrow" id="hireStepLabel">STEP 1 OF 5</div>
+      <h3 class="modal__title" id="hireTitle">Tell me what you need built.</h3>
+      <p class="modal__sub">Five quick questions. Projects start at ₹45,000.</p>
+      <div class="hire-body" id="hireBody"></div>
+      <div class="hire-foot">
+        <span class="hire-note">I reply within one business day.</span>
+        <div class="hire-btns">
+          <button class="pill pill--outline" id="hireBackBtn" type="button" hidden><span class="pill__in">Back</span></button>
+          <button class="pill pill--dark pill--arrow" id="hireNextBtn" type="button">
+            <span class="pill__text">Next</span>
+            <span class="pill__badge" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
