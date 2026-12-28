@@ -748,35 +748,47 @@
     }
 
     // Video Editing & Motion Graphics: GSAP 3D Fly-In Projects
+    // Slide 1: 6 videos (full-width 3x2 horizontal grid, no details)
+    // Slide 2: 3 videos (full-width stacked cards, no details)
+    const allProjects = d.projects || [];
+    const slide1 = allProjects.slice(0, 6);
+    const slide2 = allProjects.slice(6, 9);
+
+    const renderMediaCard = (p, extraClass = 'proj-card proj-card--media') =>
+      p.id
+        ? `
+        <article class="${extraClass}">
+          <div class="proj-card__thumb">
+            <video src="https://drive.google.com/uc?export=download&id=${p.id}" poster="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" autoplay muted loop playsinline preload="metadata"></video>
+          </div>
+        </article>`
+        : `
+        <article class="proj-card">
+          <div>
+            <div class="proj-card__meta">${p.meta}</div>
+            <h4 class="proj-card__title">${p.title}</h4>
+            <p class="proj-card__desc">${p.desc}</p>
+            <div class="proj-card__tags">${p.tags.map((t) => `<span>${t}</span>`).join('')}</div>
+          </div>
+          <a class="proj-card__link" href="${p.driveUrl}" target="_blank" rel="noopener noreferrer">
+            <span>Open Folder</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </article>`;
+
     roomProjectsGrid.innerHTML = `
       <div class="proj-stage" id="projStage">
         <h4 class="proj-heading" id="projHeading">PROJECTS.</h4>
         <div class="proj-grid" id="projGrid">
-          ${(d.projects || [])
-            .map((p) =>
-              p.id
-                ? `
-            <article class="proj-card proj-card--media">
-              <div class="proj-card__thumb">
-                <video src="https://drive.google.com/uc?export=download&id=${p.id}" poster="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" autoplay muted loop playsinline preload="metadata"></video>
-              </div>
-            </article>`
-                : `
-            <article class="proj-card">
-              <div>
-                <div class="proj-card__meta">${p.meta}</div>
-                <h4 class="proj-card__title">${p.title}</h4>
-                <p class="proj-card__desc">${p.desc}</p>
-                <div class="proj-card__tags">${p.tags.map((t) => `<span>${t}</span>`).join('')}</div>
-              </div>
-              <a class="proj-card__link" href="${p.driveUrl}" target="_blank" rel="noopener noreferrer">
-                <span>Open Folder</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </article>`
-            )
-            .join('')}
+          ${slide1.map((p) => renderMediaCard(p)).join('')}
         </div>
+        ${
+          slide2.length
+            ? `<div class="proj-stack" id="projStack">
+                ${slide2.map((p) => renderMediaCard(p, 'proj-stack__card')).join('')}
+              </div>`
+            : ''
+        }
       </div>`;
 
     roomProjectsGrid.querySelectorAll('video').forEach((vid) => {
