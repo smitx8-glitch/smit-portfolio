@@ -368,50 +368,13 @@
         '3D / 2.5D compositing',
         'Smooth seamless transitions',
       ],
-      projects: [
-        {
-          meta: '2026 · TITLE SEQUENCE',
-          title: 'Showreel & Kinetic Type Package',
-          desc: 'Custom After Effects typography, lower thirds, and brand stings.',
-          tags: ['After Effects', 'Kinetic Type'],
-          driveUrl: 'https://drive.google.com/drive/folders/smit-mg-showreel',
-        },
-        {
-          meta: '2026 · EXPLAINER',
-          title: 'Product Launch Motion Teaser',
-          desc: 'High-energy 30-second motion teaser for product announcements.',
-          tags: ['Motion', '3D'],
-          driveUrl: 'https://drive.google.com/drive/folders/smit-mg-teaser',
-        },
-        {
-          meta: '2026 · BROADCAST',
-          title: 'Live Stream Overlay Pack',
-          desc: 'Animated lower thirds, stingers, and countdown scenes.',
-          tags: ['Broadcast', 'HUD'],
-          driveUrl: 'https://drive.google.com/drive/folders/smit-mg-broadcast',
-        },
-        {
-          meta: '2025 · LOGO STING',
-          title: '3D Metallic Logo Reveal',
-          desc: 'Lighting-driven 3D emblem intro with custom sound design.',
-          tags: ['3D', 'Sound'],
-          driveUrl: 'https://drive.google.com/drive/folders/smit-mg-logo',
-        },
-        {
-          meta: '2025 · SOCIAL REELS',
-          title: 'Animated Lyric & Hook Kit',
-          desc: 'Fast-paced kinetic captions and seamless whip transitions.',
-          tags: ['Reels', 'Transitions'],
-          driveUrl: 'https://drive.google.com/drive/folders/smit-mg-reels',
-        },
-        {
-          meta: '2025 · VFX',
-          title: 'Screen Replacement & Tracking',
-          desc: 'Clean 3D camera tracking and compositing for commercial spots.',
-          tags: ['VFX', 'Compositing'],
-          driveUrl: 'https://drive.google.com/drive/folders/smit-mg-vfx',
-        },
-      ],
+      projects: Array.from({ length: 6 }, (_, i) => ({
+        meta: 'MOTION GRAPHICS',
+        title: `Slot ${String(i + 1).padStart(2, '0')}`,
+        desc: 'Add files to the Motion Graphics Drive folder to display them here.',
+        tags: ['Motion'],
+        driveUrl: 'https://drive.google.com/drive/folders/1LnDtfd00FyLLjbjlRPKZBa7kfISXzZ1X',
+      })),
     },
     'live-broadcasting': {
       eyebrow: '05 · LIVE BROADCASTING',
@@ -685,8 +648,7 @@
               .map(
                 (photo) => `
               <div class="fan-card">
-                ${photo.id ? `<img src="https://drive.google.com/thumbnail?id=${photo.id}&sz=w900" alt="${photo.name}" loading="lazy" draggable="false" />` : `<div class="fan-card__empty"></div>`}
-                <span class="fan-card__label">${photo.name}</span>
+                ${photo.id ? `<img src="https://drive.google.com/thumbnail?id=${photo.id}&sz=w900" alt="" loading="lazy" draggable="false" />` : `<div class="fan-card__empty"></div>`}
               </div>`
               )
               .join('')}
@@ -791,18 +753,24 @@
         <h4 class="proj-heading" id="projHeading">PROJECTS.</h4>
         <div class="proj-grid" id="projGrid">
           ${(d.projects || [])
-            .map(
-              (p) => `
+            .map((p) =>
+              p.id
+                ? `
+            <article class="proj-card proj-card--media">
+              <div class="proj-card__thumb">
+                <video src="https://drive.google.com/uc?export=download&id=${p.id}" poster="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" autoplay muted loop playsinline preload="metadata"></video>
+              </div>
+            </article>`
+                : `
             <article class="proj-card">
               <div>
-                ${p.id ? `<div class="proj-card__thumb"><img src="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" alt="${p.title}" loading="lazy" draggable="false" /></div>` : ''}
                 <div class="proj-card__meta">${p.meta}</div>
                 <h4 class="proj-card__title">${p.title}</h4>
                 <p class="proj-card__desc">${p.desc}</p>
                 <div class="proj-card__tags">${p.tags.map((t) => `<span>${t}</span>`).join('')}</div>
               </div>
               <a class="proj-card__link" href="${p.driveUrl}" target="_blank" rel="noopener noreferrer">
-                <span>Open in Google Drive</span>
+                <span>Open Folder</span>
                 <span aria-hidden="true">↗</span>
               </a>
             </article>`
