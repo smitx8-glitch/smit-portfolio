@@ -582,6 +582,7 @@ body.ready .fig { opacity: 1; transform: none; }
   display: block;
   object-fit: contain;
   object-position: bottom center;
+  cursor: pointer;
   filter: contrast(1.07) saturate(1.06) brightness(1.02) drop-shadow(0 28px 48px rgba(0, 0, 0, 0.42));
 }
 
@@ -589,6 +590,7 @@ body.ready .fig { opacity: 1; transform: none; }
   position: absolute;
   bottom: 18%;
   left: 50%;
+  z-index: 3;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
