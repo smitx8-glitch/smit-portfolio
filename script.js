@@ -1159,6 +1159,7 @@
   }
 
   abilityBtn?.addEventListener('click', openAbilityCardFlow);
+  document.querySelector('.fig__img')?.addEventListener('click', openAbilityCardFlow);
 
   const abilityBackdrop = document.getElementById('abilityBackdrop');
   let didDragCard = false;
