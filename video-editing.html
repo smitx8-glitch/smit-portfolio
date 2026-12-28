@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smit — Featured Work · Video Editing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #EFF0F7;
+      --ink: #111116;
+      --muted: #5d5f72;
+      --line: rgba(17, 17, 22, 0.12);
+      --cyan: #00E5FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    img, video { -webkit-user-drag: none; user-select: none; }
+
+    /* WebGL Sheet Canvas & Iridescent Fluid Trail Canvas */
+    #glCanvas, #fluidCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #glCanvas { z-index: 1; }
+    #fluidCanvas { z-index: 40; mix-blend-mode: multiply; opacity: 0.55; }
+
+    /* Custom Thin Scroll Indicator */
+    .scroll-track {
+      position: fixed;
+      top: 0;
+      right: 6px;
+      bottom: 0;
+      width: 3px;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .scroll-thumb {
+      width: 100%;
+      height: 14%;
+      border-radius: 999px;
+      background: var(--ink);
+      opacity: 0.42;
+      transform: translateY(0);
+    }
+
+    /* Fixed Header */
+    .hdr {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      padding: 1.35rem clamp(1.25rem, 4vw, 3.5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .hdr__left, .hdr__right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      pointer-events: auto;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+    }
+    .round-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+      font-size: 0.95rem;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .round-btn:hover { transform: scale(1.06); background: #fff; }
+    .pill {
+      padding: 0.62rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.25s ease;
+    }
+    .pill:hover { transform: translateY(-2px); }
+    .pill--dark { background: var(--ink); color: #fff; }
+    .pill--light {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Main Shell */
+    .shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 8.5rem clamp(1.25rem, 4vw, 3.5rem) 4rem;
+    }
+
+    /* Featured Work Header */
+    .fw-head {
+      display: grid;
+      gap: 1.5rem;
+      align-items: end;
+      margin-bottom: 4.5rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2.25rem;
+    }
+    @media (min-width: 820px) {
+      .fw-head { grid-template-columns: 1.4fr 0.6fr; }
+    }
+    .fw-title {
+      margin: 0;
+      font-size: clamp(3rem, 7.5vw, 6.8rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.94;
+    }
+    .fw-intro {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1.65;
+      color: var(--muted);
+      justify-self: end;
+      max-width: 34ch;
+    }
+
+    /* Two-Column Grid of Rounded Media Cards */
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(2rem, 4vw, 3.75rem) clamp(1.25rem, 3vw, 2.5rem);
+      margin-bottom: 7rem;
+    }
+    @media (max-width: 760px) {
+      .work-grid { grid-template-columns: 1fr; }
+    }
+
+    .work-card {
+      display: block;
+      cursor: pointer;
+    }
+    .work-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background: #dfe1ec;
+      box-shadow: 0 18px 42px rgba(17, 17, 22, 0.08);
+    }
+    .work-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.3s ease;
+    }
+    .work-card.is-webgl .work-media video {
+      opacity: 0;
+    }
+
+    .work-meta {
+      padding-top: 1.1rem;
+    }
+    .work-tags {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      min-height: 1.2em;
+      font-variant-numeric: tabular-nums;
+    }
+    .work-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.45rem;
+      overflow: hidden;
+    }
+    .work-arrow {
+      display: inline-block;
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      font-weight: 600;
+      transform: translateX(-140%);
+      opacity: 0;
+      margin-left: -1.6rem;
+    }
+    .work-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.6vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      overflow: hidden;
+      display: inline-flex;
+      flex-wrap: wrap;
+    }
+    .work-title .ch-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .work-title .ch-in {
+      display: inline-block;
+    }
+
+    /* Outro Section */
+    .outro {
+      position: relative;
+      padding: 4rem 0 7rem;
+      overflow: hidden;
+      text-align: center;
+    }
+    .see-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.95rem 2.1rem;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(20px) rotate(-3deg);
+    }
+    .cyan-ribbon {
+      height: 16px;
+      width: 100%;
+      margin: 3.5rem 0 3rem;
+      background: linear-gradient(90deg, #00E5FF 0%, #38f2ff 60%, #a6f9ff 100%);
+      border-radius: 999px;
+      transform: translateX(105%);
+    }
+    .next-heading {
+      margin: 0;
+      font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 0.96;
+      opacity: 0;
+      transform: translateY(48px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .see-all, .cyan-ribbon, .next-heading { opacity: 1; transform: none; }
+      #fluidCanvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas" aria-hidden="true"></canvas>
+  <canvas id="fluidCanvas" aria-hidden="true"></canvas>
+
+  <div class="scroll-track" aria-hidden="true"><div class="scroll-thumb" id="scrollThumb"></div></div>
+
+  <header class="hdr">
+    <div class="hdr__left">
+      <a class="logo" href="index.html#works">← Smit</a>
+    </div>
+    <div class="hdr__right">
+      <button class="round-btn" id="soundBtn" type="button" aria-label="Toggle sound" title="Sound">♪</button>
+      <a class="pill pill--dark" href="index.html#contact-footer">Let's Talk</a>
+      <a class="pill pill--light" href="index.html#works">Menu</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="fw-head">
+      <h1 class="fw-title">Featured Work</h1>
+      <p class="fw-intro">Selected video edits, rhythm-synced cuts, color grading &amp; visual storytelling crafted by Smit.</p>
+    </section>
+
+    <section class="work-grid" id="workGrid">
+      <article class="work-card">
+        <div class="work-media"><video src="videos/v1.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+        <div class="work-meta">
+          <div class="work-tags" data-tags="COMMERCIAL · COLOR GRADE · 4K">COMMERCIAL · COLOR GRADE · 4K</div>
+          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Temple Heritage Cut</h2></div>
+        </div>
+      </article>
+
+      <article class="work-card">
+        <div class="work-media"><video src="videos/v2.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+        <div class="work-meta">
+          <div class="work-tags" data-tags="WEDDING · STORYTELLING · REELS">WEDDING · STORYTELLING · REELS</div>
+          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Couple Highlight Film</h2></div>
+        </div>
+      </article>
+
+      <article class="work-card">
+        <div class="work-media"><video src="videos/v3.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+        <div class="work-meta">
+          <div class="work-tags" data-tags="RHYTHM EDIT · SOUND DESIGN">RHYTHM EDIT · SOUND DESIGN</div>
+          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Velocity Reel Sequence</h2></div>
+        </div>
+      </article>
+
+      <article class="work-card">
+        <div class="work-media"><video src="videos/v4.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+        <div class="work-meta">
+          <div class="work-tags" data-tags="MOTION · ANIME · VFX">MOTION · ANIME · VFX</div>
+          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Stylized Character Spot</h2></div>
+        </div>
+      </article>
+
+      <article class="work-card">
+        <div class="work-media"><video src="videos/v5.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+        <div class="work-meta">
+          <div class="work-tags" data-tags="BRAND FILM · DAVINCI RESOLVE">BRAND FILM · DAVINCI RESOLVE</div>
+          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Nocturne Montage</h2></div>
+        </div>
+      </article>
+
+      <article class="work-card">
+        <div class="work-media"><video src="videos/v6.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+        <div class="work-meta">
+          <div class="work-tags" data-tags="ARCHITECTURAL · TIMELAPSE">ARCHITECTURAL · TIMELAPSE</div>
+          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Interior &amp; Coastline</h2></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="outro" id="outroSec">
+      <a class="see-all" id="seeAllBtn" href="https://drive.google.com/drive/folders/1DXcs8Xo7qDNAsELIfm687yIDT9_w-NTf" target="_blank" rel="noopener noreferrer">
+        <span>See All Projects</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <div class="cyan-ribbon" id="cyanRibbon" aria-hidden="true"></div>
+      <h2 class="next-heading" id="nextHeading">Let's Cut Something Iconic.</h2>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isTouch = window.matchMedia('(pointer: coarse)').matches;
+      const gsap = window.gsap;
+      gsap.registerPlugin(window.ScrollTrigger);
+
+      // 1. Lenis Smooth Scrolling + Scroll Indicator
+      let scrollVelocity = 0;
+      const scrollThumb = document.getElementById('scrollThumb');
+      let lenis = null;
+
+      if (!reducedMotion && window.Lenis) {
+        lenis = new window.Lenis({ lerp: 0.085, smoothWheel: true });
+        lenis.on('scroll', ({ velocity, progress }) => {
+          scrollVelocity = velocity;
+          window.ScrollTrigger.update();
+          if (scrollThumb) {
+            const maxY = window.innerHeight - scrollThumb.offsetHeight;
+            scrollThumb.style.transform = `translateY(${(progress * maxY).toFixed(1)}px)`;
+          }
+        });
+      }
+
+      // 2. Round Sound Button (subtle WebAudio ambient click feedback)
+      let soundOn = false;
+      const soundBtn = document.getElementById('soundBtn');
+      soundBtn?.addEventListener('click', () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '♫' : '♪';
+        soundBtn.style.background = soundOn ? '#111116' : '';
+        soundBtn.style.color = soundOn ? '#fff' : '';
+      });
+
+      // 3. Split Titles into Masked Rolling Letters + Scramble Tags
+      const cards = Array.from(document.querySelectorAll('.work-card'));
+      const glyphs = '!@#$%^&*<>?/[]{}';
+
+      cards.forEach((card) => {
+        const titleEl = card.querySelector('.work-title');
+        const arrowEl = card.querySelector('.work-arrow');
+        const tagsEl = card.querySelector('.work-tags');
+        const rawTitle = titleEl.textContent;
+        const rawTags = tagsEl.dataset.tags || '';
+
+        titleEl.innerHTML = rawTitle
+          .split('')
+          .map((ch) =>
+            ch === ' '
+              ? '<span class="ch-mask">&nbsp;</span>'
+              : `<span class="ch-mask"><span class="ch-in">${ch}</span></span>`
+          )
+          .join('');
+
+        const letters = titleEl.querySelectorAll('.ch-in');
+        if (!reducedMotion) {
+          gsap.set(letters, { yPercent: 115, opacity: 0 });
+          tagsEl.textContent = '';
+
+          window.ScrollTrigger.create({
+            trigger: card,
+            start: 'top 86%',
+            once: true,
+            onEnter: () => {
+              gsap.to(letters, {
+                yPercent: 0,
+                opacity: 1,
+                duration: 0.75,
+                stagger: 0.022,
+                ease: 'power3.out',
+              });
+
+              // Scramble-type tags left to right
+              let step = 0;
+              const iv = setInterval(() => {
+                step += 1;
+                const resolved = rawTags.slice(0, step);
+                const lead = step < rawTags.length ? glyphs[Math.floor(Math.random() * glyphs.length)] : '';
+                tagsEl.textContent = resolved + lead;
+                if (step >= rawTags.length) clearInterval(iv);
+              }, 26);
+            },
+          });
+        }
+
+        // Hover: slide arrow in, shift title right, stretch letter-spacing then spring back
+        if (!isTouch && !reducedMotion) {
+          card.addEventListener('mouseenter', () => {
+            gsap.to(arrowEl, { x: '0%', opacity: 1, marginLeft: '0rem', duration: 0.4, ease: 'power3.out' });
+            gsap.to(titleEl, { x: 6, duration: 0.4, ease: 'power3.out' });
+            gsap.fromTo(
+              titleEl,
+              { letterSpacing: '0.06em' },
+              { letterSpacing: '-0.025em', duration: 0.55, ease: 'elastic.out(1, 0.55)' }
+            );
+          });
+          card.addEventListener('mouseleave', () => {
+            gsap.to(arrowEl, { x: '-140%', opacity: 0, marginLeft: '-1.6rem', duration: 0.35, ease: 'power2.in' });
+            gsap.to(titleEl, { x: 0, letterSpacing: '-0.025em', duration: 0.35, ease: 'power2.out' });
+          });
+        }
+      });
+
+      // 4. Outro Animations
+      if (!reducedMotion) {
+        gsap.to('#seeAllBtn', {
+          opacity: 1,
+          y: 0,
+          rotation: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: '#outroSec', start: 'top 85%', once: true },
+        });
+        gsap.to('#cyanRibbon', {
+          x: '0%',
+          duration: 1.0,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: '#outroSec', start: 'top 82%', once: true },
+        });
+        gsap.to('#nextHeading', {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          delay: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: '#outroSec', start: 'top 80%', once: true },
+        });
+      }
+
+      // 5. Three.js WebGL Planes Synced to DOM with Velocity-Bending Vertex Shader
+      const glCanvas = document.getElementById('glCanvas');
+      let renderer = null;
+      let scene = null;
+      let camera = null;
+      const planes = [];
+
+      if (!isTouch && !reducedMotion && window.THREE && glCanvas) {
+        const THREE = window.THREE;
+        renderer = new THREE.WebGLRenderer({ canvas: glCanvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+        const calcCamZ = () => (window.innerHeight / 2) / Math.tan((45 * Math.PI) / 360);
+        camera.position.z = calcCamZ();
+
+        const vertexShader = `
+          uniform float uVelocity;
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            vec3 pos = position;
+            float bend = sin(uv.y * 3.1415926) * uVelocity * 1.15;
+            pos.z += bend;
+            pos.x += (uv.y - 0.5) * uVelocity * 0.45;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+          }
+        `;
+        const fragmentShader = `
+          uniform sampler2D uMap;
+          varying vec2 vUv;
+          void main() {
+            vec4 tex = texture2D(uMap, vUv);
+            gl_FragColor = tex;
+          }
+        `;
+
+        cards.forEach((card) => {
+          const media = card.querySelector('.work-media');
+          const vid = media.querySelector('video');
+          vid.muted = true;
+          vid.play().catch(() => {});
+
+          const tex = new THREE.VideoTexture(vid);
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+
+          const mat = new THREE.ShaderMaterial({
+            uniforms: { uMap: { value: tex }, uVelocity: { value: 0 } },
+            vertexShader,
+            fragmentShader,
+          });
+          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 24, 24), mat);
+          scene.add(mesh);
+          card.classList.add('is-webgl');
+          planes.push({ mesh, mat, media });
+        });
+
+        window.addEventListener('resize', () => {
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.position.z = calcCamZ();
+          camera.updateProjectionMatrix();
+        });
+      }
+
+      // 6. Faint Iridescent Fluid Cursor Trail
+      const fluidCanvas = document.getElementById('fluidCanvas');
+      const fCtx = fluidCanvas && !isTouch && !reducedMotion ? fluidCanvas.getContext('2d') : null;
+      const trail = [];
+      if (fCtx) {
+        const resizeFluid = () => {
+          fluidCanvas.width = window.innerWidth;
+          fluidCanvas.height = window.innerHeight;
+        };
+        resizeFluid();
+        window.addEventListener('resize', resizeFluid);
+        window.addEventListener('pointermove', (e) => {
+          trail.push({ x: e.clientX, y: e.clientY, age: 0, hue: (performance.now() * 0.08) % 360 });
+          if (trail.length > 26) trail.shift();
+        });
+      }
+
+      let smoothVel = 0;
+      function raf(time) {
+        if (lenis) lenis.raf(time);
+        smoothVel += (scrollVelocity - smoothVel) * 0.12;
+        scrollVelocity *= 0.9;
+
+        if (renderer && scene && camera) {
+          for (const p of planes) {
+            const r = p.media.getBoundingClientRect();
+            p.mesh.scale.set(r.width, r.height, 1);
+            p.mesh.position.x = r.left + r.width / 2 - window.innerWidth / 2;
+            p.mesh.position.y = -(r.top + r.height / 2 - window.innerHeight / 2);
+            p.mat.uniforms.uVelocity.value = Math.max(-45, Math.min(45, smoothVel * 1.4));
+          }
+          renderer.render(scene, camera);
+        }
+
+        if (fCtx) {
+          fCtx.clearRect(0, 0, fluidCanvas.width, fluidCanvas.height);
+          for (let i = trail.length - 1; i >= 0; i--) {
+            const pt = trail[i];
+            pt.age += 1;
+            const alpha = Math.max(0, 1 - pt.age / 26) * 0.22;
+            if (alpha <= 0) {
+              trail.splice(i, 1);
+              continue;
+            }
+            const g = fCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 44);
+            g.addColorStop(0, `hsla(${pt.hue}, 85%, 72%, ${alpha})`);
+            g.addColorStop(1, 'hsla(200, 85%, 72%, 0)');
+            fCtx.fillStyle = g;
+            fCtx.beginPath();
+            fCtx.arc(pt.x, pt.y, 44, 0, Math.PI * 2);
+            fCtx.fill();
+          }
+        }
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    })();
+  </script>
+</body>
+</html>
