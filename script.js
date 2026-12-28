@@ -754,12 +754,12 @@
     const slide1 = allProjects.slice(0, 6);
     const slide2 = allProjects.slice(6, 9);
 
-    const renderMediaCard = (p, extraClass = 'proj-card proj-card--media') =>
+    const renderMediaCard = (p, idx, extraClass = 'proj-card proj-card--media') =>
       p.id
         ? `
         <article class="${extraClass}">
           <div class="proj-card__thumb">
-            <video src="https://drive.google.com/uc?export=download&id=${p.id}" poster="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" autoplay muted loop playsinline preload="metadata"></video>
+            <video src="videos/v${idx + 1}.mp4" poster="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" autoplay muted loop playsinline preload="auto"></video>
           </div>
         </article>`
         : `
@@ -780,23 +780,29 @@
       <div class="proj-stage" id="projStage">
         <h4 class="proj-heading" id="projHeading">PROJECTS.</h4>
         <div class="proj-grid" id="projGrid">
-          ${slide1.map((p) => renderMediaCard(p)).join('')}
+          ${slide1.map((p, idx) => renderMediaCard(p, idx)).join('')}
         </div>
         ${
           slide2.length
             ? `<div class="proj-stack" id="projStack">
-                ${slide2.map((p) => renderMediaCard(p, 'proj-stack__card')).join('')}
+                ${slide2.map((p, idx) => renderMediaCard(p, idx + 6, 'proj-stack__card')).join('')}
               </div>`
             : ''
         }
       </div>`;
 
     roomProjectsGrid.querySelectorAll('video').forEach((vid) => {
+      vid.muted = true;
+      vid.loop = true;
       vid.addEventListener('loadedmetadata', () => {
         if (vid.videoWidth && vid.videoHeight && vid.videoWidth < vid.videoHeight) {
           vid.classList.add('is-rotated');
         }
+        const p = vid.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
       });
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
     });
   }
 
