@@ -898,8 +898,9 @@ body.ready .fig { opacity: 1; transform: none; }
 }
 
 .proj-card__thumb {
+  position: relative;
   width: 100%;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 16 / 9;
   border-radius: 0.75rem;
   overflow: hidden;
   background: #120b0b;
@@ -913,6 +914,16 @@ body.ready .fig { opacity: 1; transform: none; }
   object-fit: cover;
   display: block;
   pointer-events: none;
+}
+
+.proj-card__thumb video.is-rotated {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56.25%;
+  height: 177.78%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  object-fit: cover;
 }
 
 .proj-card--media {
