@@ -778,6 +778,14 @@
             .join('')}
         </div>
       </div>`;
+
+    roomProjectsGrid.querySelectorAll('video').forEach((vid) => {
+      vid.addEventListener('loadedmetadata', () => {
+        if (vid.videoWidth && vid.videoHeight && vid.videoWidth < vid.videoHeight) {
+          vid.classList.add('is-rotated');
+        }
+      });
+    });
   }
 
   function playProjectsFlyIn() {
