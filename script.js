@@ -1005,6 +1005,24 @@
   }
 
   function openRoomView(key, sourceDoorEl) {
+    if (key === 'video-editing') {
+      if (sourceDoorEl && doorsStage && doorsSec) {
+        const stageRect = doorsStage.getBoundingClientRect();
+        const doorRect = sourceDoorEl.getBoundingClientRect();
+        const ox = ((doorRect.left + doorRect.width / 2 - stageRect.left) / stageRect.width) * 100;
+        const oy = ((doorRect.top + doorRect.height * 0.55 - stageRect.top) / stageRect.height) * 100;
+        doorsStage.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+        sourceDoorEl.classList.add('entering');
+        doorsSec.classList.add('through');
+        passageVeil?.classList.add('is-active');
+        setTimeout(() => {
+          window.location.href = 'video-editing.html';
+        }, 700);
+      } else {
+        window.location.href = 'video-editing.html';
+      }
+      return;
+    }
     populateRoomView(key);
     startEmbers();
     if (sourceDoorEl && doorsStage && doorsSec) {
