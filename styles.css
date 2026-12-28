@@ -553,8 +553,8 @@ html[data-mode="dark"] .hero {
 
 .fig {
   position: relative;
-  width: min(100%, 26rem);
-  aspect-ratio: 801 / 1033;
+  width: min(100%, 34rem);
+  aspect-ratio: 512 / 686;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -563,15 +563,26 @@ html[data-mode="dark"] .hero {
   transition: opacity 1.1s ease 120ms, transform 1.3s var(--e-soft) 120ms;
 }
 
+.fig::before {
+  content: "";
+  position: absolute;
+  inset: -8% -12% 0;
+  background: radial-gradient(58% 60% at 50% 42%, rgba(255, 224, 194, 0.22) 0%, rgba(196, 176, 176, 0.08) 45%, transparent 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 body.ready .fig { opacity: 1; transform: none; }
 
 .fig__img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   display: block;
   object-fit: contain;
   object-position: bottom center;
-  filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.28));
+  filter: contrast(1.07) saturate(1.06) brightness(1.02) drop-shadow(0 28px 48px rgba(0, 0, 0, 0.42));
 }
 
 .fig__card {
