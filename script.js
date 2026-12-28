@@ -7,29 +7,49 @@
   window.scrollTo(0, 0);
   window.addEventListener('load', () => window.scrollTo(0, 0));
 
-  // 0. Video Preloader
+  // 0. Video Preloader (plays on every load / refresh)
   const preloader = document.getElementById('preloader');
   const loaderVideo = document.getElementById('loaderVideo');
 
   if (preloader && loaderVideo) {
     let finished = false;
+    let fallbackTimer = setTimeout(() => finishLoader(), 12000);
+
     const finishLoader = () => {
       if (finished) return;
       finished = true;
+      clearTimeout(fallbackTimer);
       document.body.classList.add('ready');
       preloader.classList.add('is-done');
     };
 
+    const startVideo = () => {
+      finished = false;
+      document.body.classList.remove('ready');
+      preloader.classList.remove('is-done');
+      loaderVideo.muted = true;
+      try {
+        loaderVideo.currentTime = 0;
+      } catch (_) {}
+      const playPromise = loaderVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(finishLoader);
+      }
+    };
+
+    loaderVideo.addEventListener('playing', () => {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(finishLoader, 6000);
+    }, { once: true });
+
     loaderVideo.addEventListener('ended', finishLoader);
     loaderVideo.addEventListener('error', finishLoader);
 
-    const playPromise = loaderVideo.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(finishLoader);
-    }
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) startVideo();
+    });
 
-    // Safety fallback in case video stalls or exceeds 5.5s
-    setTimeout(finishLoader, 5500);
+    startVideo();
   } else {
     document.body.classList.add('ready');
   }
