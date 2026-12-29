@@ -261,8 +261,8 @@
     .drawer {
       display: none;
       position: relative;
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
+      width: calc(100% + 2 * clamp(1.25rem, 4vw, 3.5rem));
+      margin-left: calc(-1 * clamp(1.25rem, 4vw, 3.5rem));
       margin-top: 2rem;
       background: var(--bg);
       border-top: 1px solid var(--line);
@@ -484,7 +484,7 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -700,15 +700,28 @@
         if (drawerInitialized) return;
         drawerInitialized = true;
 
-        // Sync all 14 Drive videos across 2 columns (duplicated for seamless infinite loop)
+        // Sync all 14 Drive videos across 2 columns (share VideoTexture on duplicated loop items to avoid 28 streams)
         const colAVideos = [7, 9, 11, 13, 1, 3, 5];
         const colBVideos = [8, 10, 12, 14, 2, 4, 6];
 
-        const makeItem = (n) => `<div class="drawer__item"><video src="videos/v${n}.mp4" autoplay muted loop playsinline preload="auto"></video></div>`;
-        trackA.innerHTML = [...colAVideos, ...colAVideos].map(makeItem).join('');
-        trackB.innerHTML = [...colBVideos, ...colBVideos].map(makeItem).join('');
+        const makeItem = (n, isClone) =>
+          `<div class="drawer__item" data-vid="${n}" ${isClone ? 'data-clone="1"' : ''}><video ${isClone ? '' : `src="videos/v${n}.mp4"`} autoplay muted loop playsinline preload="auto"></video></div>`;
+        trackA.innerHTML = [...colAVideos.map((n) => makeItem(n, false)), ...colAVideos.map((n) => makeItem(n, true))].join('');
+        trackB.innerHTML = [...colBVideos.map((n) => makeItem(n, false)), ...colBVideos.map((n) => makeItem(n, true))].join('');
 
         const allDrawerItems = Array.from(drawer.querySelectorAll('.drawer__item'));
+        const sourceVideos = new Map();
+        const sourceRotations = new Map();
+
+        allDrawerItems.forEach((item) => {
+          if (item.dataset.clone) return;
+          const n = item.dataset.vid;
+          const vid = item.querySelector('video');
+          sourceVideos.set(n, vid);
+          bindVideoOrientation(vid, (rot) => {
+            sourceRotations.set(n, rot);
+          });
+        });
 
         if (!reducedMotion && window.THREE && drawerGlCanvas) {
           try {
@@ -759,18 +772,25 @@
               }
             `;
 
-            allDrawerItems.forEach((item) => {
-              const vid = item.querySelector('video');
+            const sharedTex = new Map();
+            sourceVideos.forEach((vid, n) => {
               const tex = new THREE.VideoTexture(vid);
               tex.minFilter = THREE.LinearFilter;
               tex.magFilter = THREE.LinearFilter;
+              sharedTex.set(n, tex);
+            });
+
+            allDrawerItems.forEach((item) => {
+              const n = item.dataset.vid;
+              const tex = sharedTex.get(n);
               const mat = new THREE.ShaderMaterial({
-                uniforms: { uMap: { value: tex }, uRotate: { value: 0 } },
+                uniforms: { uMap: { value: tex }, uRotate: { value: sourceRotations.get(n) ? 1.0 : 0.0 } },
                 vertexShader: dVert,
                 fragmentShader: dFrag,
               });
-              bindVideoOrientation(vid, (rot) => {
-                mat.uniforms.uRotate.value = rot ? 1.0 : 0.0;
+              const srcVid = sourceVideos.get(n);
+              srcVid?.addEventListener('loadedmetadata', () => {
+                mat.uniforms.uRotate.value = sourceRotations.get(n) ? 1.0 : 0.0;
               });
               const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 20, 20), mat);
               drawerScene.add(mesh);
@@ -787,10 +807,18 @@
               drawerCam.updateProjectionMatrix();
             });
           } catch (_) {
-            allDrawerItems.forEach((item) => bindVideoOrientation(item.querySelector('video')));
+            allDrawerItems.forEach((item) => {
+              const vid = item.querySelector('video');
+              if (item.dataset.clone) vid.src = `videos/v${item.dataset.vid}.mp4`;
+              bindVideoOrientation(vid);
+            });
           }
         } else {
-          allDrawerItems.forEach((item) => bindVideoOrientation(item.querySelector('video')));
+          allDrawerItems.forEach((item) => {
+            const vid = item.querySelector('video');
+            if (item.dataset.clone) vid.src = `videos/v${item.dataset.vid}.mp4`;
+            bindVideoOrientation(vid);
+          });
         }
 
         // Inertial wheel scrolling inside the infinite loop drawer
