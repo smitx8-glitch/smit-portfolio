@@ -13,7 +13,8 @@
   } else {
     const cleanHash = window.location.hash || '#works';
     history.replaceState(null, '', window.location.pathname);
-    window.addEventListener('DOMContentLoaded', () => {
+
+    const runReverseExit = () => {
       const target = document.querySelector(cleanHash);
       target?.scrollIntoView({ behavior: 'auto' });
 
@@ -34,17 +35,24 @@
           worksEl.classList.remove('pre');
           doorEl.classList.add('entering');
           veilEl?.classList.add('is-active');
+          void stageEl.offsetWidth;
 
           requestAnimationFrame(() => {
             setTimeout(() => {
               veilEl?.classList.remove('is-active');
               worksEl.classList.remove('through');
               doorEl.classList.remove('entering', 'on');
-            }, 60);
+            }, 140);
           });
         }
       }
-    });
+    };
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', runReverseExit);
+    } else {
+      runReverseExit();
+    }
   }
 
   // 0. Video Preloader (plays on reload/initial visit, skipped when returning via <- Smit)
