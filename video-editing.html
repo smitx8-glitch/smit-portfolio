@@ -119,14 +119,14 @@
       z-index: 2;
       max-width: 1380px;
       margin: 0 auto;
-      padding: 8.5rem clamp(1.25rem, 4vw, 3.5rem) 4rem;
+      padding: 5.5rem clamp(1.25rem, 4vw, 3.5rem) 2rem;
     }
 
     .fw-head {
       display: grid;
       gap: 1.5rem;
       align-items: end;
-      margin-bottom: 4.5rem;
+      margin-bottom: 2rem;
       border-bottom: 1px solid var(--line);
       padding-bottom: 2.25rem;
     }
@@ -261,13 +261,13 @@
       transform: translateY(48px);
     }
 
-    /* See All Projects Dropdown Drawer (2-Col Infinite Loop + Liquid-Glass Lens) */
+    /* 2-Col Infinite Loop + Liquid-Glass Lens */
     .drawer {
-      display: none;
+      display: block;
       position: relative;
       width: calc(100% + 2 * clamp(1.25rem, 4vw, 3.5rem));
       margin-left: calc(-1 * clamp(1.25rem, 4vw, 3.5rem));
-      margin-top: 2rem;
+      margin-top: 0;
       background: var(--bg);
       border-top: 1px solid var(--line);
       overflow: hidden;
@@ -400,7 +400,6 @@
   </style>
 </head>
 <body>
-  <canvas id="glCanvas" aria-hidden="true"></canvas>
   <canvas id="fluidCanvas" aria-hidden="true"></canvas>
 
   <div class="scroll-track" aria-hidden="true"><div class="scroll-thumb" id="scrollThumb"></div></div>
@@ -417,68 +416,8 @@
       <p class="fw-intro">Selected video edits, rhythm-synced cuts, color grading &amp; visual storytelling crafted by Smit.</p>
     </section>
 
-    <!-- Top 6 Featured Drive Videos (v1 - v6) -->
-    <section class="work-grid" id="workGrid">
-      <article class="work-card">
-        <div class="work-media"><video src="videos/v1.mp4" autoplay muted loop playsinline preload="auto"></video></div>
-        <div class="work-meta">
-          <div class="work-tags" data-tags="COMMERCIAL · COLOR GRADE · 4K">COMMERCIAL · COLOR GRADE · 4K</div>
-          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Temple Heritage Cut</h2></div>
-        </div>
-      </article>
-
-      <article class="work-card">
-        <div class="work-media"><video src="videos/v2.mp4" autoplay muted loop playsinline preload="auto"></video></div>
-        <div class="work-meta">
-          <div class="work-tags" data-tags="WEDDING · STORYTELLING · REELS">WEDDING · STORYTELLING · REELS</div>
-          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Couple Highlight Film</h2></div>
-        </div>
-      </article>
-
-      <article class="work-card">
-        <div class="work-media"><video src="videos/v3.mp4" autoplay muted loop playsinline preload="auto"></video></div>
-        <div class="work-meta">
-          <div class="work-tags" data-tags="RHYTHM EDIT · SOUND DESIGN">RHYTHM EDIT · SOUND DESIGN</div>
-          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Velocity Reel Sequence</h2></div>
-        </div>
-      </article>
-
-      <article class="work-card">
-        <div class="work-media"><video src="videos/v4.mp4" autoplay muted loop playsinline preload="auto"></video></div>
-        <div class="work-meta">
-          <div class="work-tags" data-tags="MOTION · ANIME · VFX">MOTION · ANIME · VFX</div>
-          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Stylized Character Spot</h2></div>
-        </div>
-      </article>
-
-      <article class="work-card">
-        <div class="work-media"><video src="videos/v5.mp4" autoplay muted loop playsinline preload="auto"></video></div>
-        <div class="work-meta">
-          <div class="work-tags" data-tags="BRAND FILM · DAVINCI RESOLVE">BRAND FILM · DAVINCI RESOLVE</div>
-          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Nocturne Montage</h2></div>
-        </div>
-      </article>
-
-      <article class="work-card">
-        <div class="work-media"><video src="videos/v6.mp4" autoplay muted loop playsinline preload="auto"></video></div>
-        <div class="work-meta">
-          <div class="work-tags" data-tags="ARCHITECTURAL · TIMELAPSE">ARCHITECTURAL · TIMELAPSE</div>
-          <div class="work-title-row"><span class="work-arrow">→</span><h2 class="work-title">Interior &amp; Coastline</h2></div>
-        </div>
-      </article>
-    </section>
-
-    <section class="outro" id="outroSec">
-      <button class="see-all" id="seeAllBtn" type="button" aria-expanded="false" aria-controls="allProjectsDrawer">
-        <span id="seeAllLabel">See All Projects</span>
-        <span aria-hidden="true">↓</span>
-      </button>
-      <div class="cyan-ribbon" id="cyanRibbon" aria-hidden="true"></div>
-      <h2 class="next-heading" id="nextHeading">Let's Cut Something Iconic.</h2>
-    </section>
-
-    <!-- Dropdown: 2-Column Infinite Loop + Liquid-Glass Lens (All 14 Drive Videos) -->
-    <section class="drawer" id="allProjectsDrawer" aria-hidden="true">
+    <!-- 2-Column Infinite Loop + Liquid-Glass Lens (All 14 Drive Videos) -->
+    <section class="drawer is-open" id="allProjectsDrawer" aria-hidden="false">
       <div class="drawer__hdr">
         <span class="drawer__info">Project Info</span>
         <div class="drawer__center">
@@ -542,177 +481,7 @@
         });
       }
 
-      // 2. Sound Button
-      let soundOn = false;
-      const soundBtn = document.getElementById('soundBtn');
-      soundBtn?.addEventListener('click', () => {
-        soundOn = !soundOn;
-        soundBtn.textContent = soundOn ? '♫' : '♪';
-        soundBtn.style.background = soundOn ? '#111116' : '';
-        soundBtn.style.color = soundOn ? '#fff' : '';
-      });
-
-      // 3. Split Titles + Scramble Tags
-      const cards = Array.from(document.querySelectorAll('.work-card'));
-      const glyphs = '!@#$%^&*<>?/[]{}';
-
-      cards.forEach((card) => {
-        const titleEl = card.querySelector('.work-title');
-        const arrowEl = card.querySelector('.work-arrow');
-        const tagsEl = card.querySelector('.work-tags');
-        const rawTitle = titleEl.textContent;
-        const rawTags = tagsEl.dataset.tags || '';
-
-        titleEl.innerHTML = rawTitle
-          .split('')
-          .map((ch) => (ch === ' ' ? '<span class="ch-mask">&nbsp;</span>' : `<span class="ch-mask"><span class="ch-in">${ch}</span></span>`))
-          .join('');
-
-        const letters = titleEl.querySelectorAll('.ch-in');
-        if (!reducedMotion) {
-          gsap.set(letters, { yPercent: 115, opacity: 0 });
-          tagsEl.textContent = '';
-
-          window.ScrollTrigger.create({
-            trigger: card,
-            start: 'top 86%',
-            once: true,
-            onEnter: () => {
-              gsap.to(letters, { yPercent: 0, opacity: 1, duration: 0.75, stagger: 0.022, ease: 'power3.out' });
-              let step = 0;
-              const iv = setInterval(() => {
-                step += 1;
-                const resolved = rawTags.slice(0, step);
-                const lead = step < rawTags.length ? glyphs[Math.floor(Math.random() * glyphs.length)] : '';
-                tagsEl.textContent = resolved + lead;
-                if (step >= rawTags.length) clearInterval(iv);
-              }, 26);
-            },
-          });
-        }
-
-        if (!isTouch && !reducedMotion) {
-          card.addEventListener('mouseenter', () => {
-            gsap.to(arrowEl, { x: '0%', opacity: 1, marginLeft: '0rem', duration: 0.4, ease: 'power3.out' });
-            gsap.to(titleEl, { x: 6, duration: 0.4, ease: 'power3.out' });
-            gsap.fromTo(titleEl, { letterSpacing: '0.06em' }, { letterSpacing: '-0.025em', duration: 0.55, ease: 'elastic.out(1, 0.55)' });
-          });
-          card.addEventListener('mouseleave', () => {
-            gsap.to(arrowEl, { x: '-140%', opacity: 0, marginLeft: '-1.6rem', duration: 0.35, ease: 'power2.in' });
-            gsap.to(titleEl, { x: 0, letterSpacing: '-0.025em', duration: 0.35, ease: 'power2.out' });
-          });
-        }
-      });
-
-      // 4. Outro Animations
-      if (!reducedMotion) {
-        gsap.to('#seeAllBtn', {
-          opacity: 1, y: 0, rotation: 0, duration: 0.8, ease: 'power3.out',
-          scrollTrigger: { trigger: '#outroSec', start: 'top 85%', once: true },
-        });
-        gsap.to('#cyanRibbon', {
-          x: '0%', duration: 1.0, ease: 'power3.out',
-          scrollTrigger: { trigger: '#outroSec', start: 'top 82%', once: true },
-        });
-        gsap.to('#nextHeading', {
-          opacity: 1, y: 0, duration: 0.9, delay: 0.12, ease: 'power3.out',
-          scrollTrigger: { trigger: '#outroSec', start: 'top 80%', once: true },
-        });
-      }
-
-      // 5. Three.js WebGL Planes for Featured Grid (with uRotate for uncropped vertical->horizontal)
-      const glCanvas = document.getElementById('glCanvas');
-      let renderer = null;
-      let scene = null;
-      let camera = null;
-      const planes = [];
-
-      if (!isTouch && !reducedMotion && window.THREE && glCanvas) {
-        const THREE = window.THREE;
-        renderer = new THREE.WebGLRenderer({ canvas: glCanvas, alpha: true, antialias: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight);
-
-        scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
-        const calcCamZ = () => (window.innerHeight / 2) / Math.tan((45 * Math.PI) / 360);
-        camera.position.z = calcCamZ();
-
-        const vertexShader = `
-          uniform float uVelocity;
-          varying vec2 vUv;
-          void main() {
-            vUv = uv;
-            vec3 pos = position;
-            // Subtle sheet flex in local unit space (mesh is scaled to pixel width/height)
-            float bend = sin(uv.y * 3.1415926) * clamp(uVelocity, -25.0, 25.0) * 1.4;
-            pos.z += bend;
-            pos.x += (uv.y - 0.5) * clamp(uVelocity, -25.0, 25.0) * 0.0016;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-          }
-        `;
-        const fragmentShader = `
-          uniform sampler2D uMap;
-          uniform float uRotate;
-          uniform vec2 uSize;
-          varying vec2 vUv;
-          void main() {
-            // Rounded-rect alpha mask matching CSS border-radius: 20px
-            vec2 p = (vUv - 0.5) * uSize;
-            vec2 b = uSize * 0.5 - 20.0;
-            vec2 d = abs(p) - b;
-            float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 20.0;
-            float alpha = 1.0 - smoothstep(-1.0, 1.0, dist);
-            if (alpha < 0.01) discard;
-
-            vec2 uv = uRotate > 0.5 ? vec2(vUv.y, 1.0 - vUv.x) : vUv;
-            vec4 tex = texture2D(uMap, uv);
-            gl_FragColor = vec4(tex.rgb, alpha);
-          }
-        `;
-
-        cards.forEach((card) => {
-          const media = card.querySelector('.work-media');
-          const vid = media.querySelector('video');
-          const tex = new THREE.VideoTexture(vid);
-          tex.minFilter = THREE.LinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-
-          const r = media.getBoundingClientRect();
-          const mat = new THREE.ShaderMaterial({
-            uniforms: {
-              uMap: { value: tex },
-              uVelocity: { value: 0 },
-              uRotate: { value: 0 },
-              uSize: { value: new THREE.Vector2(r.width || 600, r.height || 338) },
-            },
-            vertexShader,
-            fragmentShader,
-            transparent: true,
-          });
-          bindVideoOrientation(vid, (rot) => {
-            mat.uniforms.uRotate.value = rot ? 1.0 : 0.0;
-          });
-
-          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 24, 24), mat);
-          scene.add(mesh);
-          card.classList.add('is-webgl');
-          planes.push({ mesh, mat, media });
-        });
-
-        window.addEventListener('resize', () => {
-          renderer.setSize(window.innerWidth, window.innerHeight);
-          camera.aspect = window.innerWidth / window.innerHeight;
-          camera.position.z = calcCamZ();
-          camera.updateProjectionMatrix();
-        });
-      } else {
-        cards.forEach((card) => bindVideoOrientation(card.querySelector('video')));
-      }
-
-      // 6. "See All Projects" Dropdown -> 2-Col Infinite Loop + Liquid-Glass Lens Shader
-      const seeAllBtn = document.getElementById('seeAllBtn');
-      const seeAllLabel = document.getElementById('seeAllLabel');
+      // 2. 2-Col Infinite Loop + Liquid-Glass Lens Shader (Shown immediately)
       const drawer = document.getElementById('allProjectsDrawer');
       const drawerViewport = document.getElementById('drawerViewport');
       const trackA = document.getElementById('drawerTrackA');
@@ -720,7 +489,7 @@
       const drawerGlCanvas = document.getElementById('drawerGlCanvas');
 
       let drawerInitialized = false;
-      let drawerOpen = false;
+      let drawerOpen = true;
       let drawerRenderer = null;
       let drawerScene = null;
       let drawerCam = null;
@@ -733,7 +502,7 @@
         if (drawerInitialized) return;
         drawerInitialized = true;
 
-        // Sync all 14 Drive videos across 2 columns (reuse v1-v6 from Featured Work; fetch v7-v14 cleanly)
+        // Sync all 14 Drive videos across 2 columns
         const driveIds = {
           1: '1SXTnEE9f9PMS3I1r9Myz9BtuvCqAuv5z',
           2: '1r-W0J-NH3ToDJUh0qE7IjEFyCKIbm6Ej',
@@ -752,10 +521,9 @@
         };
         const colAVideos = [7, 9, 11, 13, 1, 3, 5];
         const colBVideos = [8, 10, 12, 14, 2, 4, 6];
-        const featuredVideos = Array.from(document.querySelectorAll('#workGrid video'));
 
         const makeItem = (n, isClone) => {
-          const needSrc = !isClone && n > 6;
+          const needSrc = !isClone;
           return `<div class="drawer__item" data-vid="${n}" ${isClone ? 'data-clone="1"' : ''}><img class="drawer__thumb-bg" src="https://drive.google.com/thumbnail?id=${driveIds[n]}&sz=w900" alt="" /><video ${needSrc ? `src="videos/v${n}.mp4"` : ''} autoplay muted loop playsinline preload="auto"></video></div>`;
         };
         trackA.innerHTML = [...colAVideos.map((n) => makeItem(n, false)), ...colAVideos.map((n) => makeItem(n, true))].join('');
@@ -765,18 +533,9 @@
         const sourceVideos = new Map();
         const sourceRotations = new Map();
 
-        for (let idx = 0; idx < 6; idx++) {
-          const fv = featuredVideos[idx];
-          if (fv) {
-            sourceVideos.set(String(idx + 1), fv);
-            sourceRotations.set(String(idx + 1), fv.classList.contains('is-rotated'));
-          }
-        }
-
         allDrawerItems.forEach((item) => {
           if (item.dataset.clone) return;
           const n = item.dataset.vid;
-          if (Number(n) <= 6) return;
           const vid = item.querySelector('video');
           sourceVideos.set(n, vid);
           bindVideoOrientation(vid, (rot) => {
@@ -910,41 +669,10 @@
         }, { passive: false });
       }
 
-      seeAllBtn?.addEventListener('click', () => {
-        drawerOpen = !drawerOpen;
-        seeAllBtn.setAttribute('aria-expanded', String(drawerOpen));
-        drawer.setAttribute('aria-hidden', String(!drawerOpen));
-        if (seeAllLabel) seeAllLabel.textContent = drawerOpen ? 'Hide Projects' : 'See All Projects';
-
-        if (drawerOpen) {
-          initAllProjectsDrawer();
-          drawer.classList.add('is-open');
-          gsap.fromTo(drawer, { height: 0, opacity: 0 }, {
-            height: 'auto',
-            opacity: 1,
-            duration: 0.75,
-            ease: 'power3.out',
-            onComplete: () => {
-              if (drawerRenderer && drawerCam) {
-                drawerRenderer.setSize(drawerViewport.clientWidth, drawerViewport.clientHeight);
-                drawerCam.aspect = drawerViewport.clientWidth / drawerViewport.clientHeight;
-                drawerCam.position.z = (drawerViewport.clientHeight / 2) / Math.tan((45 * Math.PI) / 360);
-                drawerCam.updateProjectionMatrix();
-              }
-              drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            },
-          });
-          gsap.fromTo(drawer.querySelectorAll('.drawer__item'), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.04, ease: 'power3.out' });
-        } else {
-          gsap.to(drawer, {
-            height: 0,
-            opacity: 0,
-            duration: 0.45,
-            ease: 'power2.inOut',
-            onComplete: () => drawer.classList.remove('is-open'),
-          });
-        }
-      });
+      initAllProjectsDrawer();
+      if (!reducedMotion && window.gsap) {
+        gsap.fromTo(drawer.querySelectorAll('.drawer__item'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.035, ease: 'power3.out' });
+      }
 
       // 7. Faint Iridescent Fluid Cursor Trail
       const fluidCanvas = document.getElementById('fluidCanvas');
@@ -963,23 +691,8 @@
         });
       }
 
-      let smoothVel = 0;
       function raf(time) {
         if (lenis) lenis.raf(time);
-        smoothVel += (scrollVelocity - smoothVel) * 0.12;
-        scrollVelocity *= 0.9;
-
-        if (renderer && scene && camera) {
-          for (const p of planes) {
-            const r = p.media.getBoundingClientRect();
-            p.mesh.scale.set(r.width, r.height, 1);
-            p.mesh.position.x = r.left + r.width / 2 - window.innerWidth / 2;
-            p.mesh.position.y = -(r.top + r.height / 2 - window.innerHeight / 2);
-            p.mat.uniforms.uSize.value.set(r.width, r.height);
-            p.mat.uniforms.uVelocity.value = Math.max(-25, Math.min(25, smoothVel * 1.1));
-          }
-          renderer.render(scene, camera);
-        }
 
         if (drawerOpen && drawerInitialized) {
           const halfA = trackA.scrollHeight / 2 || 1;
@@ -1037,7 +750,7 @@
           window.location.href = 'index.html?skipIntro=1&exitDoor=video-editing#works';
         };
         if (!reducedMotion && window.gsap) {
-          gsap.to('.shell, #glCanvas, #fluidCanvas, .hdr', {
+          gsap.to('.shell, #fluidCanvas, .hdr', {
             opacity: 0,
             duration: 0.25,
             ease: 'power2.in',
