@@ -914,6 +914,27 @@
         requestAnimationFrame(raf);
       }
       requestAnimationFrame(raf);
+
+      // Exit Video Editing door on Escape key with smooth zoom-out animation
+      let exiting = false;
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || exiting) return;
+        exiting = true;
+        const goBack = () => {
+          window.location.href = 'index.html?skipIntro=1#works';
+        };
+        if (!reducedMotion && window.gsap) {
+          gsap.to('.shell, #glCanvas, #fluidCanvas, .hdr', {
+            opacity: 0,
+            scale: 0.94,
+            duration: 0.45,
+            ease: 'power2.inOut',
+            onComplete: goBack,
+          });
+        } else {
+          goBack();
+        }
+      });
     })();
   </script>
 </body>
