@@ -391,7 +391,7 @@
       transform: translate(-50%, -50%) rotate(-90deg);
       object-fit: cover;
     }
-    .drawer.has-webgl .drawer__item video { opacity: 0; }
+    .drawer.has-webgl .drawer__item video { opacity: 0.001; pointer-events: none; }
 
     @media (prefers-reduced-motion: reduce) {
       .see-all, .cyan-ribbon, .next-heading { opacity: 1; transform: none; }
@@ -451,17 +451,25 @@
 
       // Helper: Auto-rotate vertical-encoded videos (-90deg) without cropping
       function bindVideoOrientation(vid, onReady) {
+        vid.defaultMuted = true;
         vid.muted = true;
         vid.loop = true;
+        vid.playsInline = true;
+        const tryPlay = () => {
+          if (vid.paused) vid.play().catch(() => {});
+        };
         const check = () => {
           const rot = Boolean(vid.videoWidth && vid.videoHeight && vid.videoWidth < vid.videoHeight);
           vid.classList.toggle('is-rotated', rot);
           if (onReady) onReady(rot);
-          vid.play().catch(() => {});
+          tryPlay();
         };
         if (vid.readyState >= 1) check();
         vid.addEventListener('loadedmetadata', check);
-        vid.play().catch(() => {});
+        vid.addEventListener('loadeddata', tryPlay);
+        vid.addEventListener('canplay', tryPlay);
+        vid.addEventListener('canplaythrough', tryPlay);
+        tryPlay();
       }
 
       // 1. Lenis Smooth Scrolling + Scroll Indicator
@@ -664,7 +672,7 @@
               srcVid?.addEventListener('canplay', markReady);
               const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 20, 20), mat);
               drawerScene.add(mesh);
-              drawerPlanes.push({ mesh, mat, item, srcVid });
+              drawerPlanes.push({ mesh, mat, item, srcVid, tex, playPending: false });
             });
 
             drawer.classList.add('has-webgl');
@@ -799,7 +807,14 @@
               p.mat.uniforms.uMouse.value.set(mx, my);
               p.mat.uniforms.uMouseStrength.value += (mStrength - p.mat.uniforms.uMouseStrength.value) * 0.14;
               p.mat.uniforms.uAspect.value = aspect;
-              if (p.srcVid && p.srcVid.readyState >= 2) p.mat.uniforms.uReady.value = 1.0;
+              if (p.srcVid && p.srcVid.readyState >= 2) {
+                p.mat.uniforms.uReady.value = 1.0;
+                if (p.srcVid.paused && !p.playPending) {
+                  p.playPending = true;
+                  p.srcVid.play().catch(() => {}).finally(() => { p.playPending = false; });
+                }
+                if (!p.srcVid.paused && p.tex) p.tex.needsUpdate = true;
+              }
             }
             drawerRenderer.render(drawerScene, drawerCam);
           }
