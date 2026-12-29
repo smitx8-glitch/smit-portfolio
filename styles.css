@@ -1411,6 +1411,18 @@ body.ready .fig { opacity: 1; transform: none; }
 
 .doors.in .doorway { opacity: 1; transform: none; }
 
+.doors.no-enter .paint {
+  clip-path: inset(-20% -6% -30% -6%);
+  transition: none;
+}
+
+.doors.no-enter .doorway {
+  opacity: 1;
+  transform: none;
+  transition: filter 0.5s var(--e-soft);
+  transition-delay: 0ms;
+}
+
 .doors.focus .doorway:not(.on) {
   opacity: 0.14;
   filter: saturate(0.25);
