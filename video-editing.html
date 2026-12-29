@@ -921,14 +921,13 @@
         if (exiting) return;
         exiting = true;
         const goBack = () => {
-          window.location.href = 'index.html?skipIntro=1#works';
+          window.location.href = 'index.html?skipIntro=1&exitDoor=video-editing#works';
         };
         if (!reducedMotion && window.gsap) {
           gsap.to('.shell, #glCanvas, #fluidCanvas, .hdr', {
             opacity: 0,
-            scale: 0.94,
-            duration: 0.45,
-            ease: 'power2.inOut',
+            duration: 0.25,
+            ease: 'power2.in',
             onComplete: goBack,
           });
         } else {
