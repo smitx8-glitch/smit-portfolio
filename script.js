@@ -31,7 +31,7 @@
           const oy = ((dRect.top + dRect.height * 0.55 - sRect.top) / sRect.height) * 100;
           stageEl.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
 
-          worksEl.classList.add('in', 'through');
+          worksEl.classList.add('in', 'no-enter', 'through');
           worksEl.classList.remove('pre');
           doorEl.classList.add('entering');
           veilEl?.classList.add('is-active');
@@ -42,7 +42,8 @@
               veilEl?.classList.remove('is-active');
               worksEl.classList.remove('through');
               doorEl.classList.remove('entering', 'on');
-            }, 140);
+              setTimeout(() => worksEl.classList.remove('no-enter'), 1600);
+            }, 80);
           });
         }
       }
