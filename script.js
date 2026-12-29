@@ -11,7 +11,7 @@
     window.addEventListener('load', () => window.scrollTo(0, 0));
   } else {
     const cleanHash = window.location.hash || '#works';
-    history.replaceState(null, '', `${window.location.pathname}${cleanHash}`);
+    history.replaceState(null, '', window.location.pathname);
     window.addEventListener('DOMContentLoaded', () => {
       document.querySelector(cleanHash)?.scrollIntoView({ behavior: 'auto' });
     });
