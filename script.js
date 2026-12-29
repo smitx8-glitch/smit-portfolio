@@ -1,17 +1,31 @@
 (() => {
   const html = document.documentElement;
+  const params = new URLSearchParams(window.location.search);
+  const skipIntro = params.get('skipIntro') === '1';
 
   if ('scrollRestoration' in history) {
     history.scrollRestoration = 'manual';
   }
-  window.scrollTo(0, 0);
-  window.addEventListener('load', () => window.scrollTo(0, 0));
+  if (!skipIntro) {
+    window.scrollTo(0, 0);
+    window.addEventListener('load', () => window.scrollTo(0, 0));
+  } else {
+    const cleanHash = window.location.hash || '#works';
+    history.replaceState(null, '', `${window.location.pathname}${cleanHash}`);
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelector(cleanHash)?.scrollIntoView({ behavior: 'auto' });
+    });
+  }
 
-  // 0. Video Preloader (plays on every load / refresh)
+  // 0. Video Preloader (plays on reload/initial visit, skipped when returning via <- Smit)
   const preloader = document.getElementById('preloader');
   const loaderVideo = document.getElementById('loaderVideo');
 
-  if (preloader && loaderVideo) {
+  if (skipIntro && preloader) {
+    preloader.style.display = 'none';
+    preloader.classList.add('is-done');
+    document.body.classList.add('ready');
+  } else if (preloader && loaderVideo) {
     let finished = false;
     let fallbackTimer = setTimeout(() => finishLoader(), 12000);
 
