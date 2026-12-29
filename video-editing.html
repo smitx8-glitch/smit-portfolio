@@ -756,7 +756,7 @@
 
         const makeItem = (n, isClone) => {
           const needSrc = !isClone && n > 6;
-          return `<div class="drawer__item" data-vid="${n}" ${isClone ? 'data-clone="1"' : ''}><img class="drawer__thumb-bg" src="https://drive.google.com/thumbnail?id=${driveIds[n]}&sz=w900" alt="" loading="lazy" /><video ${needSrc ? `data-src="videos/v${n}.mp4"` : ''} autoplay muted loop playsinline preload="metadata"></video></div>`;
+          return `<div class="drawer__item" data-vid="${n}" ${isClone ? 'data-clone="1"' : ''}><img class="drawer__thumb-bg" src="https://drive.google.com/thumbnail?id=${driveIds[n]}&sz=w900" alt="" /><video ${needSrc ? `src="videos/v${n}.mp4"` : ''} autoplay muted loop playsinline preload="auto"></video></div>`;
         };
         trackA.innerHTML = [...colAVideos.map((n) => makeItem(n, false)), ...colAVideos.map((n) => makeItem(n, true))].join('');
         trackB.innerHTML = [...colBVideos.map((n) => makeItem(n, false)), ...colBVideos.map((n) => makeItem(n, true))].join('');
@@ -773,24 +773,15 @@
           }
         }
 
-        // Stagger loading v7-v14 so browser doesn't abort concurrent MP4 range requests
-        let queueIdx = 0;
         allDrawerItems.forEach((item) => {
           if (item.dataset.clone) return;
           const n = item.dataset.vid;
           if (Number(n) <= 6) return;
           const vid = item.querySelector('video');
           sourceVideos.set(n, vid);
-          const delay = queueIdx * 180;
-          queueIdx += 1;
-          setTimeout(() => {
-            if (vid.dataset.src && !vid.src) {
-              vid.src = vid.dataset.src;
-              bindVideoOrientation(vid, (rot) => {
-                sourceRotations.set(n, rot);
-              });
-            }
-          }, delay);
+          bindVideoOrientation(vid, (rot) => {
+            sourceRotations.set(n, rot);
+          });
         });
 
         if (!reducedMotion && window.THREE && drawerGlCanvas) {
