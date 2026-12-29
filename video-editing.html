@@ -915,10 +915,10 @@
       }
       requestAnimationFrame(raf);
 
-      // Exit Video Editing door on Escape key with smooth zoom-out animation
+      // Exit Video Editing door on Escape key or <- Smit button with smooth zoom-out animation
       let exiting = false;
-      window.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape' || exiting) return;
+      function exitToDoors() {
+        if (exiting) return;
         exiting = true;
         const goBack = () => {
           window.location.href = 'index.html?skipIntro=1#works';
@@ -934,6 +934,15 @@
         } else {
           goBack();
         }
+      }
+
+      document.querySelector('.logo')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        exitToDoors();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') exitToDoors();
       });
     })();
   </script>
