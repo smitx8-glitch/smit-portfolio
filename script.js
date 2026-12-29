@@ -691,10 +691,19 @@
   let fanKeyHandler = null;
   let fanVisHandler = null;
   let flyInTl = null;
+  let csRaf = null;
+
+  function stopCreativeSpace() {
+    if (csRaf) {
+      cancelAnimationFrame(csRaf);
+      csRaf = null;
+    }
+  }
 
   function stopFanCarousel() {
     clearInterval(fanTimer);
     fanTimer = null;
+    stopCreativeSpace();
     if (flyInTl) {
       flyInTl.kill();
       flyInTl = null;
@@ -709,6 +718,360 @@
     }
   }
 
+  function formatPhotoTitle(rawName, idx) {
+    const clean = String(rawName || '')
+      .replace(/\.jpe?g$/i, '')
+      .replace(/\s*-\s*R⤓Download/gi, '')
+      .replace(/^@/, '')
+      .replace(/[_-]+/g, ' ')
+      .trim();
+    if (!clean || /^[0-9a-f]{8,}$/i.test(clean.replace(/\s+/g, ''))) {
+      return `Studio Retouch · Frame ${String(idx + 1).padStart(2, '0')}`;
+    }
+    return clean.replace(/\s+/g, ' ');
+  }
+
+  function renderCreativeSpace(d) {
+    const photos = (d.galleryPhotos || []).filter((p) => p && p.id);
+    // Pick 14 varied upright thumbnails evenly across the Drive collection for an airy organic ring
+    const step = Math.max(1, Math.floor(photos.length / 14));
+    const curated = [];
+    for (let i = 0; i < photos.length && curated.length < 14; i += step) {
+      curated.push(photos[i]);
+    }
+
+    // Organic uneven thumbnail footprints & irregular radial/angular offsets (all stay upright)
+    const sizePresets = [
+      { w: 76, h: 102 }, { w: 112, h: 80 }, { w: 70, h: 90 }, { w: 104, h: 122 },
+      { w: 92, h: 72 }, { w: 86, h: 114 }, { w: 118, h: 84 }, { w: 74, h: 98 },
+      { w: 100, h: 76 }, { w: 82, h: 110 }, { w: 110, h: 82 }, { w: 78, h: 100 },
+      { w: 96, h: 118 }, { w: 106, h: 78 },
+    ];
+    const angleJitters = [0.08, -0.09, 0.12, -0.05, 0.1, -0.11, 0.06, -0.08, 0.11, -0.06, 0.07, -0.1, 0.05, -0.07];
+    const radialMults = [0.88, 1.08, 0.94, 1.13, 0.85, 1.04, 0.92, 1.11, 0.87, 1.06, 0.95, 1.1, 0.9, 1.03];
+
+    const numCount = Math.min(6, curated.length);
+
+    roomProjectsGrid.innerHTML = `
+      <section class="cs-space" id="creativeSpace">
+        <div class="cs-bar">
+          <div class="cs-bar__left">
+            <span class="cs-brand">SMIT</span>
+            <span class="cs-space-tag">Creative Space</span>
+          </div>
+          <div class="cs-nums" role="toolbar" aria-label="Featured photo chapters">
+            ${Array.from({ length: numCount }, (_, i) => `
+              <button type="button" class="cs-num-btn" data-cs-num="${i}">${String(i + 1).padStart(2, '0')}</button>
+            `).join('')}
+            <button type="button" class="cs-num-btn is-active" id="csAutoBtn" title="Toggle calm auto rhythm">Auto</button>
+          </div>
+        </div>
+
+        <div class="cs-stage" id="csStage">
+          <div class="cs-ring" id="csRing">
+            ${curated.map((p, idx) => `
+              <button type="button" class="cs-thumb" data-cs-idx="${idx}" aria-label="${formatPhotoTitle(p.name, idx)}">
+                <img src="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" alt="${formatPhotoTitle(p.name, idx)}" loading="eager" draggable="false" />
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="cs-center-caption" id="csCaption">
+            <span class="cs-center-caption__title" id="csCaptionTitle"></span>
+            <button type="button" class="cs-center-caption__btn" id="csOpenProjectBtn">Project Info ↗</button>
+          </div>
+
+          <div class="cs-project" id="csProject" aria-hidden="true">
+            <div class="cs-project__bar">
+              <button type="button" class="cs-project__btn is-dark" id="csProjectInfoBtn">Project Info</button>
+              <button type="button" class="cs-project__btn" id="csBackToRingBtn">← Back to Ring</button>
+            </div>
+
+            <div class="cs-project__body">
+              <div class="cs-project__info-drawer" id="csInfoDrawer">
+                <h4 id="csInfoHeading">Photo Editing · Showcase</h4>
+                <p id="csInfoCopy">RAW color grading, tonal balancing, skin &amp; texture retouching, and final print/web finishing crafted by Smit.</p>
+                <a class="cs-project__btn is-dark" id="csDriveDirectLink" href="${d.driveFolderUrl || 'https://drive.google.com/'}" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a>
+              </div>
+
+              <div class="cs-laptop">
+                <div class="cs-laptop__lid">
+                  <div class="cs-laptop__cam"></div>
+                  <div class="cs-laptop__screen">
+                    <img id="csLaptopImg" src="" alt="" />
+                  </div>
+                </div>
+                <div class="cs-laptop__base"></div>
+              </div>
+            </div>
+
+            <div class="cs-project__foot">
+              <span class="cs-project__title" id="csProjectTitle"></span>
+              <span class="cs-project__meta">SMIT · Color Grading &amp; Retouching</span>
+            </div>
+          </div>
+        </div>
+      </section>`;
+
+    const stage = document.getElementById('csStage');
+    const ringEl = document.getElementById('csRing');
+    const captionEl = document.getElementById('csCaption');
+    const captionTitleEl = document.getElementById('csCaptionTitle');
+    const openProjBtn = document.getElementById('csOpenProjectBtn');
+    const projectEl = document.getElementById('csProject');
+    const laptopImg = document.getElementById('csLaptopImg');
+    const projectTitleEl = document.getElementById('csProjectTitle');
+    const infoHeadingEl = document.getElementById('csInfoHeading');
+    const infoDrawerEl = document.getElementById('csInfoDrawer');
+    const infoBtn = document.getElementById('csProjectInfoBtn');
+    const backToRingBtn = document.getElementById('csBackToRingBtn');
+    const driveDirectLink = document.getElementById('csDriveDirectLink');
+    const autoBtn = document.getElementById('csAutoBtn');
+    const numBtns = Array.from(document.querySelectorAll('[data-cs-num]'));
+    const thumbEls = Array.from(ringEl.querySelectorAll('.cs-thumb'));
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let orbitAngle = 0;
+    let mode = 'ring'; // 'ring' | 'expanded' | 'project'
+    let activeIdx = -1;
+    let autoPlay = !reducedMotion;
+    let cycleClock = 0;
+
+    const states = curated.map((photo, idx) => {
+      const preset = sizePresets[idx % sizePresets.length];
+      const angle = (idx / curated.length) * Math.PI * 2 + (angleJitters[idx % angleJitters.length] || 0);
+      const rMult = radialMults[idx % radialMults.length] || 1;
+      const el = thumbEls[idx];
+      const title = formatPhotoTitle(photo.name, idx);
+      return {
+        idx,
+        photo,
+        title,
+        el,
+        baseW: preset.w,
+        baseH: preset.h,
+        angle,
+        rMult,
+        x: 0,
+        y: 0,
+        w: preset.w,
+        h: preset.h,
+        opacity: 1,
+        seeded: false,
+      };
+    });
+
+    function syncProjectData(st) {
+      if (!st) return;
+      const highRes = `https://drive.google.com/thumbnail?id=${st.photo.id}&sz=w1400`;
+      if (laptopImg) {
+        laptopImg.src = highRes;
+        laptopImg.alt = st.title;
+      }
+      if (projectTitleEl) projectTitleEl.textContent = st.title;
+      if (infoHeadingEl) infoHeadingEl.textContent = st.title;
+      if (driveDirectLink) driveDirectLink.href = `https://drive.google.com/file/d/${st.photo.id}/view`;
+    }
+
+    function setNumberActive(idx) {
+      numBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === idx));
+    }
+
+    function enterRing() {
+      mode = 'ring';
+      activeIdx = -1;
+      setNumberActive(-1);
+      captionEl?.classList.remove('is-visible');
+      ringEl?.classList.remove('is-sliding-up');
+      projectEl?.classList.remove('is-open');
+      projectEl?.setAttribute('aria-hidden', 'true');
+      infoDrawerEl?.classList.remove('is-open');
+      states.forEach((s) => s.el.classList.remove('is-center'));
+    }
+
+    function enterExpanded(idx) {
+      const target = states[idx];
+      if (!target) return;
+      mode = 'expanded';
+      activeIdx = idx;
+      setNumberActive(idx < numCount ? idx : -1);
+      ringEl?.classList.remove('is-sliding-up');
+      projectEl?.classList.remove('is-open');
+      projectEl?.setAttribute('aria-hidden', 'true');
+      infoDrawerEl?.classList.remove('is-open');
+      if (captionTitleEl) captionTitleEl.textContent = target.title;
+      captionEl?.classList.add('is-visible');
+      states.forEach((s, i) => s.el.classList.toggle('is-center', i === idx));
+      syncProjectData(target);
+      // Preload high-res image for smooth slide-up transition
+      const pre = new Image();
+      pre.src = `https://drive.google.com/thumbnail?id=${target.photo.id}&sz=w1400`;
+    }
+
+    function enterProject(idx) {
+      const targetIdx = idx >= 0 ? idx : 0;
+      const target = states[targetIdx];
+      if (!target) return;
+      activeIdx = targetIdx;
+      mode = 'project';
+      setNumberActive(targetIdx < numCount ? targetIdx : -1);
+      syncProjectData(target);
+      captionEl?.classList.remove('is-visible');
+      ringEl?.classList.add('is-sliding-up');
+      projectEl?.classList.add('is-open');
+      projectEl?.setAttribute('aria-hidden', 'false');
+    }
+
+    function updateAutoToggleUi() {
+      if (!autoBtn) return;
+      autoBtn.textContent = autoPlay ? 'Auto' : 'Paused';
+      autoBtn.classList.toggle('is-active', autoPlay);
+    }
+
+    autoBtn?.addEventListener('click', () => {
+      autoPlay = !autoPlay;
+      updateAutoToggleUi();
+      if (autoPlay && mode !== 'ring') enterRing();
+    });
+
+    numBtns.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        autoPlay = false;
+        updateAutoToggleUi();
+        if (mode === 'expanded' && activeIdx === i) {
+          enterProject(i);
+        } else {
+          enterExpanded(i);
+        }
+      });
+    });
+
+    states.forEach((st) => {
+      st.el.addEventListener('click', () => {
+        autoPlay = false;
+        updateAutoToggleUi();
+        if (mode === 'expanded' && activeIdx === st.idx) {
+          enterProject(st.idx);
+        } else {
+          enterExpanded(st.idx);
+        }
+      });
+    });
+
+    openProjBtn?.addEventListener('click', () => {
+      autoPlay = false;
+      updateAutoToggleUi();
+      enterProject(activeIdx);
+    });
+
+    infoBtn?.addEventListener('click', () => {
+      autoPlay = false;
+      updateAutoToggleUi();
+      infoDrawerEl?.classList.toggle('is-open');
+    });
+
+    backToRingBtn?.addEventListener('click', () => {
+      autoPlay = false;
+      updateAutoToggleUi();
+      enterRing();
+    });
+
+    // Calm 32s rhythm loop: rotate (0-12s) -> expand #1 (12-15.2s) -> ring (15.2-16.8s)
+    // -> expand #2 (16.8-19s) -> slide-up Project View (19-23.5s) -> ring (23.5-24.8s)
+    // -> expand #3 (24.8-27.8s) -> ring (27.8-28.8s) -> expand #4 (28.8-31.4s) -> ring
+    function applyAutoChoreography(t) {
+      const cyc = t % 32.5;
+      if (cyc < 10.5) {
+        if (mode !== 'ring') enterRing();
+      } else if (cyc < 13.8) {
+        if (mode !== 'expanded' || activeIdx !== 0) enterExpanded(0);
+      } else if (cyc < 15.3) {
+        if (mode !== 'ring') enterRing();
+      } else if (cyc < 17.5) {
+        if (mode !== 'expanded' || activeIdx !== 1) enterExpanded(1);
+      } else if (cyc < 22.2) {
+        if (mode !== 'project' || activeIdx !== 1) enterProject(1);
+      } else if (cyc < 23.8) {
+        if (mode !== 'ring') enterRing();
+      } else if (cyc < 26.8) {
+        if (mode !== 'expanded' || activeIdx !== 2) enterExpanded(2);
+      } else if (cyc < 28.0) {
+        if (mode !== 'ring') enterRing();
+      } else if (cyc < 30.8) {
+        if (mode !== 'expanded' || activeIdx !== 3) enterExpanded(3);
+      } else {
+        if (mode !== 'ring') enterRing();
+      }
+    }
+
+    let lastTs = performance.now();
+    function tick(now) {
+      if (!document.body.contains(stage)) {
+        csRaf = null;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+
+      if (autoPlay) {
+        cycleClock += dt;
+        applyAutoChoreography(cycleClock);
+      }
+
+      if (mode === 'ring' && !reducedMotion) {
+        orbitAngle += dt * 0.13;
+      }
+
+      const sw = stage.clientWidth || 800;
+      const sh = stage.clientHeight || 540;
+      const cx = sw * 0.5;
+      const cy = sh * 0.5;
+      const scaleFactor = Math.max(0.68, Math.min(1.12, sw / 960));
+      const rx = Math.min(sw * 0.34, 340);
+      const ry = Math.min(sh * 0.33, 205);
+      const centerW = Math.min(sw * 0.52, 420);
+      const centerH = Math.min(sh * 0.62, 390);
+      const damp = reducedMotion ? 1 : 1 - Math.exp(-6.2 * dt);
+
+      for (const st of states) {
+        const isTarget = (mode === 'expanded' || mode === 'project') && st.idx === activeIdx;
+        const pushed = (mode === 'expanded' || mode === 'project') && st.idx !== activeIdx;
+        const rFactor = pushed ? 1.48 : 1;
+
+        const tx = isTarget ? cx : cx + Math.cos(st.angle + orbitAngle) * rx * st.rMult * rFactor;
+        const ty = isTarget ? cy : cy + Math.sin(st.angle + orbitAngle) * ry * st.rMult * rFactor;
+        const tw = isTarget ? centerW : st.baseW * scaleFactor * (pushed ? 0.92 : 1);
+        const th = isTarget ? centerH : st.baseH * scaleFactor * (pushed ? 0.92 : 1);
+        const to = pushed ? 0.08 : 1;
+
+        if (!st.seeded) {
+          st.x = tx;
+          st.y = ty;
+          st.w = tw;
+          st.h = th;
+          st.opacity = to;
+          st.seeded = true;
+        } else {
+          st.x += (tx - st.x) * damp;
+          st.y += (ty - st.y) * damp;
+          st.w += (tw - st.w) * damp;
+          st.h += (th - st.h) * damp;
+          st.opacity += (to - st.opacity) * damp;
+        }
+
+        st.el.style.width = `${st.w.toFixed(1)}px`;
+        st.el.style.height = `${st.h.toFixed(1)}px`;
+        st.el.style.opacity = st.opacity.toFixed(3);
+        st.el.style.zIndex = isTarget ? '20' : '5';
+        st.el.style.transform = `translate3d(${(st.x - st.w / 2).toFixed(1)}px, ${(st.y - st.h / 2).toFixed(1)}px, 0)`;
+      }
+
+      csRaf = requestAnimationFrame(tick);
+    }
+
+    csRaf = requestAnimationFrame(tick);
+  }
+
   function populateRoomView(key) {
     stopFanCarousel();
     const d = disciplines[key];
@@ -718,6 +1081,11 @@
     roomViewSub.textContent = d.sub;
     if (roomDriveFolderBtn) roomDriveFolderBtn.href = d.driveFolderUrl || 'https://drive.google.com/';
     roomViewScope.innerHTML = d.items.map((item) => `<span class="scope-pill">${item}</span>`).join('');
+
+    if (key === 'photo-editing') {
+      renderCreativeSpace(d);
+      return;
+    }
 
     if (d.galleryPhotos && d.galleryPhotos.length) {
       roomProjectsGrid.innerHTML = `
@@ -1102,8 +1470,10 @@
       }
       return;
     }
+    roomView?.classList.toggle('is-white-theme', key === 'photo-editing');
     populateRoomView(key);
-    startEmbers();
+    if (key !== 'photo-editing') startEmbers();
+    else stopEmbers();
     if (sourceDoorEl && doorsStage && doorsSec) {
       const stageRect = doorsStage.getBoundingClientRect();
       const doorRect = sourceDoorEl.getBoundingClientRect();
