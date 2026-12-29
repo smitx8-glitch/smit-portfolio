@@ -2,6 +2,7 @@
   const html = document.documentElement;
   const params = new URLSearchParams(window.location.search);
   const skipIntro = params.get('skipIntro') === '1';
+  const exitDoor = params.get('exitDoor');
 
   if ('scrollRestoration' in history) {
     history.scrollRestoration = 'manual';
@@ -13,7 +14,36 @@
     const cleanHash = window.location.hash || '#works';
     history.replaceState(null, '', window.location.pathname);
     window.addEventListener('DOMContentLoaded', () => {
-      document.querySelector(cleanHash)?.scrollIntoView({ behavior: 'auto' });
+      const target = document.querySelector(cleanHash);
+      target?.scrollIntoView({ behavior: 'auto' });
+
+      if (exitDoor) {
+        const worksEl = document.getElementById('works');
+        const stageEl = document.querySelector('.doors__stage');
+        const veilEl = document.getElementById('passageVeil');
+        const doorEl = document.querySelector(`.doorway[data-door-open="${exitDoor}"]`);
+
+        if (worksEl && stageEl && doorEl) {
+          const sRect = stageEl.getBoundingClientRect();
+          const dRect = doorEl.getBoundingClientRect();
+          const ox = ((dRect.left + dRect.width / 2 - sRect.left) / sRect.width) * 100;
+          const oy = ((dRect.top + dRect.height * 0.55 - sRect.top) / sRect.height) * 100;
+          stageEl.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+
+          worksEl.classList.add('in', 'through');
+          worksEl.classList.remove('pre');
+          doorEl.classList.add('entering');
+          veilEl?.classList.add('is-active');
+
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              veilEl?.classList.remove('is-active');
+              worksEl.classList.remove('through');
+              doorEl.classList.remove('entering', 'on');
+            }, 60);
+          });
+        }
+      }
     });
   }
 
@@ -1077,10 +1107,12 @@
     stopEmbers();
     roomView.classList.remove('is-open');
     roomView.setAttribute('aria-hidden', 'true');
-    passageVeil?.classList.remove('is-active');
-    doorsSec?.classList.remove('through', 'focus');
-    doorways.forEach((d) => d.classList.remove('entering', 'on'));
     document.body.style.overflow = '';
+    setTimeout(() => {
+      passageVeil?.classList.remove('is-active');
+      doorsSec?.classList.remove('through', 'focus');
+      doorways.forEach((d) => d.classList.remove('entering', 'on'));
+    }, 260);
   }
 
   roomBackBtn?.addEventListener('click', closeRoomView);
