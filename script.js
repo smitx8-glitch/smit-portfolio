@@ -3,6 +3,7 @@
   const params = new URLSearchParams(window.location.search);
   const skipIntro = params.get('skipIntro') === '1';
   const exitDoor = params.get('exitDoor');
+  let isExitingDoor = Boolean(exitDoor);
 
   if ('scrollRestoration' in history) {
     history.scrollRestoration = 'manual';
@@ -23,28 +24,52 @@
         const stageEl = document.querySelector('.doors__stage');
         const veilEl = document.getElementById('passageVeil');
         const doorEl = document.querySelector(`.doorway[data-door-open="${exitDoor}"]`);
+        const doorInner = doorEl?.querySelector('.door');
 
-        if (worksEl && stageEl && doorEl) {
+        if (worksEl && stageEl && doorEl && doorInner) {
           const sRect = stageEl.getBoundingClientRect();
           const dRect = doorEl.getBoundingClientRect();
           const ox = ((dRect.left + dRect.width / 2 - sRect.left) / sRect.width) * 100;
           const oy = ((dRect.top + dRect.height * 0.55 - sRect.top) / sRect.height) * 100;
-          stageEl.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
 
-          worksEl.classList.add('in', 'no-enter', 'through');
+          worksEl.classList.add('in', 'no-enter');
           worksEl.classList.remove('pre');
-          doorEl.classList.add('entering');
           veilEl?.classList.add('is-active');
+
+          // Start instantly zoomed into the open door (no transition on initial setup)
+          stageEl.style.transition = 'none';
+          stageEl.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+          stageEl.style.transform = 'scale(2.65)';
+          stageEl.style.opacity = '1';
+
+          doorInner.style.transition = 'none';
+          doorEl.classList.add('entering');
           void stageEl.offsetWidth;
 
+          // After first paint, animate the exact reverse: zoom back out & swing door shut
           requestAnimationFrame(() => {
             setTimeout(() => {
+              stageEl.style.transition = 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)';
+              doorInner.style.transition = 'transform 1.05s cubic-bezier(0.22, 1, 0.36, 1)';
               veilEl?.classList.remove('is-active');
-              worksEl.classList.remove('through');
-              doorEl.classList.remove('entering', 'on');
-              setTimeout(() => worksEl.classList.remove('no-enter'), 1600);
-            }, 80);
+              stageEl.style.transform = 'scale(1)';
+
+              setTimeout(() => {
+                doorEl.classList.remove('entering', 'on');
+              }, 220);
+
+              setTimeout(() => {
+                stageEl.style.transition = '';
+                stageEl.style.transform = '';
+                stageEl.style.opacity = '';
+                doorInner.style.transition = '';
+                worksEl.classList.remove('no-enter');
+                isExitingDoor = false;
+              }, 1350);
+            }, 90);
           });
+        } else {
+          isExitingDoor = false;
         }
       }
     };
@@ -547,6 +572,7 @@
 
   if (doorsSec) {
     const doorsObs = new IntersectionObserver((entries) => {
+      if (isExitingDoor) return;
       const visible = entries[0].isIntersecting;
       doorsSec.classList.toggle('in', visible);
       doorsSec.classList.toggle('pre', !visible);
@@ -1069,10 +1095,10 @@
         doorsSec.classList.add('through');
         passageVeil?.classList.add('is-active');
         setTimeout(() => {
-          window.location.href = 'video-editing.html';
+          window.location.href = 'video-editing.html?v=15';
         }, 700);
       } else {
-        window.location.href = 'video-editing.html';
+        window.location.href = 'video-editing.html?v=15';
       }
       return;
     }
