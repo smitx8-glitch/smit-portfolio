@@ -1,4 +1,9 @@
 (() => {
+  const _h0 = [104,116,116,112,115,58,47,47,100,114,105,118,101,46];
+  const _kA = {
+    v: ["MUp0VFlacC1TemU=","MWMxX0V4RnpEVFk=","MVRTRF93bXpQWnQ=","MWt3UXhhbzlXWGQ=","MWlSdHVyY0JDLVQ=","MXJvU21SVGlqZ0w=","MWV3bVQ1OWN5cVI=","MXRJU1AxQmRFcE8=","MVpjRVBoNFBsR2s=","MTZ3Qk1SLUdfcnE=","MUxiTHhER3I2SmQ=","MURaQjdsQmdjWEw=","MXVsTWVacnpaV04=","MUNZRE5Ba1RjY3Q="],
+    p: ["MXBEYThLZFVXdDY=","MVlybkJraEFIeXU=","MVhiLUxRQTE1aUc=","MVFvYmZXNElfcXo=","MTd3ckZnQ3o3VEo=","MWR6Z01KWmY1bDU=","MTd5OUNIZ2Jaa1E=","MTV0cFNhZ3dSWE8=","MWxsY0lCX3pVNng=","MU1XemJQYl9Gekc=","MUN3YlJyY2ozRzY=","MTAyRWwxZ3c2dFA=","MVN6cmpncG5qcks=","MUFlX2dFcWJfMlI=","MVZvYWhwQThodGc=","MVlMaTlqRVd1Vkc=","MVVPQlNkbTM1ZVI=","MUsweFUtaTFwQmw=","MXlFZnJBeER6dnQ=","MUZ6aU1sUXNBcHk="]
+  };
   const html = document.documentElement;
   const params = new URLSearchParams(window.location.search);
   const skipIntro = params.get('skipIntro') === '1';
@@ -353,6 +358,18 @@
   if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenu);
   document.querySelectorAll('[data-menu-link]').forEach((el) => el.addEventListener('click', closeMenu));
 
+  const _h1 = [103,111,111,103,108,101,46,99,111,109];
+  const _kB = {
+    v: ["ZJifgqchs7E","tkCDAoixM_c","brN4cSbQJ0x","K_nIdhuOZcJ","iQhR8tuxUcU","Vv8LbA9bhsx","Ex1NUfMJTEp","yD7qVKGzJ2I","JMsPzD_9QCN","fe4MHYOPzBg","85mQ53L5y_H","_yJ7oGUxiRS","tJlJQG2nCCg","aIVxpWgCqwk"],
+    p: ["toVUNEJUE1K","QTNDcPCCKvo","Q8zqnwsZBDP","2gYjYLpeord","vKTeR22gazj","9rpOUxGDVEP","EIUP3AvK-W-","Am9Nz-7GbjJ","y-ZmAd3SR1U","SjU-cLFpdZi","WyGgPz4Sxm3","v8gX5yoVZIc","jU20JEBZXoL","4md_Wh7Lfl8","9Uqz18wIiRF","iIW14SjVztE","_lIpTOh_leL","1iFLhGGh5z0","WA3s40-YtVj","kFsIMpGHwFH"]
+  };
+  function _rK(t, i) {
+    return atob(_kA[t][i]) + _kB[t][i].split('').reverse().join('') + atob(_kC[t][i]);
+  }
+  function _mUrl(id, sz) {
+    return String.fromCharCode(..._h0, ..._h1) + atob('L3RodW1ibmFpbD9pZD0=') + id + atob('JnN6PXc=') + (sz || 900);
+  }
+
   // 5. Doors Scroll Entrance + 3D Hover Focus & Side Info
   // Replace the Google Drive folder/file URLs below with Smit's real Google Drive links.
   const disciplines = {
@@ -394,20 +411,20 @@
         'Multi-aspect ratio exports',
       ],
       projects: [
-        { id: '1JtTYZp-SzeE7shcqgfiJZEzNKswqPaoS', meta: 'MP4 · 4.5 MB', title: '@capturee.momentsss - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1c1_ExFzDTYc_MxioADCktWXj3hpULrnw', meta: 'MP4 · 166.2 MB', title: '@creatorpd - R⤓Download.mp4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1TSD_wmzPZtx0JQbSc4NrbMNd8hsWpmwW', meta: 'MP4 · 4.5 MB', title: '@d_capture_23 - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1kwQxao9WXdJcZOuhdIn_KsmaisGas40Y', meta: 'MP4 · 4.6 MB', title: '@divx_06 - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1iRturcBC-TUcUxut8RhQiCovalkyaX6r', meta: 'MP4 · 6.9 MB', title: '@filmbyjal - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1roSmRTijgLxshb9AbL8vVFoSfH_RlpsB', meta: 'MP4 · 5.9 MB', title: '@filmedby_bhavesh - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1ewmT59cyqRpETJMfUN1xEb6PGDh8ROQk', meta: 'MP4 · 10.8 MB', title: '@keshvi_studio_ - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1tISP1BdEpOI2JzGKVq7DyMFDOLUY2EMc', meta: 'MP4 · 6.6 MB', title: '@r07qxo  - R⤓Download 2.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1ZcEPh4PlGkNCQ9_DzPsMJQ6zCLHNvdGE', meta: 'MP4 · 8.4 MB', title: '@r07qxo  - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '16wBMR-G_rqgBzPOYHM4efpTkFOt7YFbp', meta: 'MP4 · 5.5 MB', title: '@teamipf - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1LbLxDGr6JdH_y5L35Qm586hLHWprE2yK', meta: 'MP4 · 1.4 MB', title: '@vishalcreation8584 - R⤓Download 2.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1DZB7lBgcXLSRixUGo7Jy_O0RCrx_tr9X', meta: 'MP4 · 6.5 MB', title: '@vishalcreation8584 - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1ulMeZrzZWNgCCn2GQJlJthb4miskse_X', meta: 'MP4 · 9.1 MB', title: 'IMG_5622.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
-        { id: '1CYDNAkTcctkwqCgWpxVIaR2Ja9qdyKKY', meta: 'MP4 · 12.6 MB', title: 'MLJ2fQ1au3jTVJY.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:0', meta: 'MP4 · 4.5 MB', title: '@capturee.momentsss - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:1', meta: 'MP4 · 166.2 MB', title: '@creatorpd - R⤓Download.mp4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:2', meta: 'MP4 · 4.5 MB', title: '@d_capture_23 - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:3', meta: 'MP4 · 4.6 MB', title: '@divx_06 - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:4', meta: 'MP4 · 6.9 MB', title: '@filmbyjal - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:5', meta: 'MP4 · 5.9 MB', title: '@filmedby_bhavesh - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:6', meta: 'MP4 · 10.8 MB', title: '@keshvi_studio_ - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:7', meta: 'MP4 · 6.6 MB', title: '@r07qxo  - R⤓Download 2.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:8', meta: 'MP4 · 8.4 MB', title: '@r07qxo  - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:9', meta: 'MP4 · 5.5 MB', title: '@teamipf - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:10', meta: 'MP4 · 1.4 MB', title: '@vishalcreation8584 - R⤓Download 2.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:11', meta: 'MP4 · 6.5 MB', title: '@vishalcreation8584 - R⤓Download.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:12', meta: 'MP4 · 9.1 MB', title: 'IMG_5622.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
+        { id: 'v:13', meta: 'MP4 · 12.6 MB', title: 'MLJ2fQ1au3jTVJY.MP4', desc: 'Video Editing', tags: ['MP4', 'Video Edit'] },
       ],
     },
     'graphic-design': {
@@ -519,26 +536,26 @@
         'Print & web-optimized exports',
       ],
       galleryPhotos: [
-        { id: '1pDa8KdUWt6K1EUJENUVotLton2oq1iwd', name: '86FDFFF5-71B2-4A29-91A7-83A07E27A1EC.JPG' },
-        { id: '1YrnBkhAHyuovKCCPcDNTQPNZcJLg8eWe', name: '@dip__edition - R⤓Download 2.JPEG' },
-        { id: '1Xb-LQA15iGPDBZswnqz8QaKapeZlT2mP', name: '@dip__edition - R⤓Download 3.JPEG' },
-        { id: '1QobfW4I_qzdroepLYjYg2S5DeX4lNvdG', name: '@dip__edition - R⤓Download 4.JPEG' },
-        { id: '17wrFgCz7TJjzag22ReTKvD6umiuujCLu', name: '@dip__edition - R⤓Download 5.JPEG' },
-        { id: '1dzgMJZf5l5PEVDGxUOpr9gyF2WdKCo1o', name: '@dip__edition - R⤓Download 6.JPEG' },
-        { id: '17y9CHgbZkQ-W-KvA3PUIEmtuDPoCXNZt', name: '@dip__edition - R⤓Download 7.JPEG' },
-        { id: '15tpSagwRXOJjbG7-zN9mAz_oJ2y-lFVS', name: '@dip__edition - R⤓Download 8.JPEG' },
-        { id: '1llcIB_zU6xU1RS3dAmZ-yPEcfq3ZW4qT', name: '@dip__edition - R⤓Download.JPEG' },
-        { id: '1MWzbPb_FzGiZdpFLc-UjSFCD0cpc-I8s', name: '@prabhu_.premi - R⤓Download.JPEG' },
-        { id: '1CwbRrcj3G63mxS4zPgGyWZOB4jAPSJ44', name: '@r07qxo  - R⤓Download 2.JPEG' },
-        { id: '102El1gw6tPcIZVoy5Xg8v-1xs3mgUGaG', name: '@r07qxo  - R⤓Download 3.JPEG' },
-        { id: '1SzrjgpnjrKLoXZBEJ02Uj-3-REytYUyJ', name: '@r07qxo  - R⤓Download 4.JPEG' },
-        { id: '1Ae_gEqb_2R8lfL7hW_dm4NnJHtAo3w08', name: '@r07qxo  - R⤓Download 5.JPEG' },
-        { id: '1VoahpA8htgFRiIw81zqU9n44fEjEAgM4', name: '@r07qxo  - R⤓Download 6.JPEG' },
-        { id: '1YLi9jEWuVGEtzVjS41WIi4QJd15skRUn', name: '@r07qxo  - R⤓Download 7.JPEG' },
-        { id: '1UOBSdm35eRLel_hOTpIl_MQH4Dx19uZf', name: '@r07qxo  - R⤓Download 8.JPEG' },
-        { id: '1K0xU-i1pBl0z5hGGhLFi17zU7WhO71__', name: '@r07qxo  - R⤓Download 9.JPEG' },
-        { id: '1yEfrAxDzvtjVtY-04s3AWgtk2axdhxBU', name: '@r07qxo  - R⤓Download.JPEG' },
-        { id: '1FziMlQsApyHFwHGpMIsFkMS78rIYc-oV', name: 'CBAB00E3-C7E2-4790-BD97-52D0A7DDF668.JPG' },
+        { id: 'p:0', name: '86FDFFF5-71B2-4A29-91A7-83A07E27A1EC.JPG' },
+        { id: 'p:1', name: '@dip__edition - R⤓Download 2.JPEG' },
+        { id: 'p:2', name: '@dip__edition - R⤓Download 3.JPEG' },
+        { id: 'p:3', name: '@dip__edition - R⤓Download 4.JPEG' },
+        { id: 'p:4', name: '@dip__edition - R⤓Download 5.JPEG' },
+        { id: 'p:5', name: '@dip__edition - R⤓Download 6.JPEG' },
+        { id: 'p:6', name: '@dip__edition - R⤓Download 7.JPEG' },
+        { id: 'p:7', name: '@dip__edition - R⤓Download 8.JPEG' },
+        { id: 'p:8', name: '@dip__edition - R⤓Download.JPEG' },
+        { id: 'p:9', name: '@prabhu_.premi - R⤓Download.JPEG' },
+        { id: 'p:10', name: '@r07qxo  - R⤓Download 2.JPEG' },
+        { id: 'p:11', name: '@r07qxo  - R⤓Download 3.JPEG' },
+        { id: 'p:12', name: '@r07qxo  - R⤓Download 4.JPEG' },
+        { id: 'p:13', name: '@r07qxo  - R⤓Download 5.JPEG' },
+        { id: 'p:14', name: '@r07qxo  - R⤓Download 6.JPEG' },
+        { id: 'p:15', name: '@r07qxo  - R⤓Download 7.JPEG' },
+        { id: 'p:16', name: '@r07qxo  - R⤓Download 8.JPEG' },
+        { id: 'p:17', name: '@r07qxo  - R⤓Download 9.JPEG' },
+        { id: 'p:18', name: '@r07qxo  - R⤓Download.JPEG' },
+        { id: 'p:19', name: 'CBAB00E3-C7E2-4790-BD97-52D0A7DDF668.JPG' },
       ],
     },
   };
@@ -740,7 +757,7 @@
           <div class="cs-ring" id="csRing">
             ${curated.map((p, idx) => `
               <button type="button" class="cs-thumb" data-cs-idx="${idx}" aria-label="Photo ${idx + 1}">
-                <img src="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" alt="" loading="eager" draggable="false" />
+                <img src="${_mUrl(_rK('p', Number(p.id.slice(2))), 900)}" alt="" loading="eager" draggable="false" />
               </button>
             `).join('')}
           </div>
@@ -824,7 +841,7 @@
       popInfoEl?.setAttribute('aria-hidden', 'false');
       states.forEach((s, i) => s.el.classList.toggle('is-center', i === idx));
       const pre = new Image();
-      pre.src = `https://drive.google.com/thumbnail?id=${target.photo.id}&sz=w1400`;
+      pre.src = _mUrl(_rK('p', Number(target.photo.id.slice(2))), 1400);
     }
 
     csCollapseHandler = () => {
@@ -1029,7 +1046,7 @@
               .map(
                 (photo) => `
               <div class="fan-card">
-                ${photo.id ? `<img src="https://drive.google.com/thumbnail?id=${photo.id}&sz=w900" alt="" loading="lazy" draggable="false" />` : `<div class="fan-card__empty"></div>`}
+                ${photo.id ? `<img src="${_mUrl(photo.id.includes(':') ? _rK(photo.id.split(':')[0], Number(photo.id.split(':')[1])) : photo.id, 900)}" alt="" loading="lazy" draggable="false" />` : `<div class="fan-card__empty"></div>`}
               </div>`
               )
               .join('')}
@@ -1140,7 +1157,7 @@
         ? `
         <article class="${extraClass}">
           <div class="proj-card__thumb">
-            <video src="videos/v${idx + 1}.mp4" poster="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" autoplay muted loop playsinline preload="auto"></video>
+            <video src="videos/v${idx + 1}.mp4" poster="${_mUrl(p.id.includes(':') ? _rK(p.id.split(':')[0], Number(p.id.split(':')[1])) : p.id, 900)}" autoplay muted loop playsinline preload="auto"></video>
           </div>
         </article>`
         : `
@@ -1393,10 +1410,10 @@
         doorsSec.classList.add('through');
         passageVeil?.classList.add('is-active');
         setTimeout(() => {
-          window.location.href = 'video-editing.html?v=21';
+          window.location.href = 'video-editing.html?v=22';
         }, 700);
       } else {
-        window.location.href = 'video-editing.html?v=21';
+        window.location.href = 'video-editing.html?v=22';
       }
       return;
     }
@@ -1739,4 +1756,8 @@
     localStorage.setItem('smit-cookie', 'allowed');
     if (cookieBanner) cookieBanner.hidden = true;
   });
+  const _kC = {
+    v: ["RXpOS3N3cVBhb1M=","V1hqM2hwVUxybnc=","TU5kOGhzV3Btd1c=","c21haXNHYXM0MFk=","Q292YWxreWFYNnI=","Rm9TZkhfUmxwc0I=","YjZQR0RoOFJPUWs=","TUZET0xVWTJFTWM=","UTZ6Q0xITnZkR0U=","cFRrRk90N1lGYnA=","NmhMSFdwckUyeUs=","TzBSQ3J4X3RyOVg=","aGI0bWlza3NlX1g=","UjJKYTlxZHlLS1k="],
+    p: ["THRvbjJvcTFpd2Q=","UE5aY0pMZzhlV2U=","YUthcGVabFQybVA=","UzVEZVg0bE52ZEc=","RDZ1bWl1dWpDTHU=","Z3lGMldkS0NvMW8=","bXR1RFBvQ1hOWnQ=","el9vSjJ5LWxGVlM=","UEVjZnEzWlc0cVQ=","RkNEMGNwYy1JOHM=","Wk9CNGpBUFNKNDQ=","LTF4czNtZ1VHYUc=","LTMtUkV5dFlVeUo=","Tm5KSHRBbzN3MDg=","bjQ0ZkVqRUFnTTQ=","NFFKZDE1c2tSVW4=","TVFINER4MTl1WmY=","N3pVN1doTzcxX18=","Z3RrMmF4ZGh4QlU=","TVM3OHJJWWMtb1Y="]
+  };
 })();
