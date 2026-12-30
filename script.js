@@ -756,35 +756,23 @@
         <div class="cs-bar">
           <div class="cs-bar__left">
             <span class="cs-brand">SMIT</span>
-            <span class="cs-space-tag">Creative Space · Drag to rotate</span>
-          </div>
-          <div class="cs-nums" role="toolbar" aria-label="Ring controls">
-            <button type="button" class="cs-num-btn is-active" id="csAutoBtn" title="Toggle calm auto rhythm">Auto</button>
+            <span class="cs-space-tag">Creative Space · Drag or scroll to rotate</span>
           </div>
         </div>
 
         <div class="cs-stage" id="csStage">
           <div class="cs-ring" id="csRing">
             ${curated.map((p, idx) => `
-              <button type="button" class="cs-thumb" data-cs-idx="${idx}" aria-label="${formatPhotoTitle(p.name, idx)}">
-                <img src="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" alt="${formatPhotoTitle(p.name, idx)}" loading="eager" draggable="false" />
+              <button type="button" class="cs-thumb" data-cs-idx="${idx}" aria-label="Photo ${idx + 1}">
+                <img src="https://drive.google.com/thumbnail?id=${p.id}&sz=w900" alt="" loading="eager" draggable="false" />
               </button>
             `).join('')}
-          </div>
-
-          <div class="cs-center-caption" id="csCaption">
-            <span class="cs-center-caption__title" id="csCaptionTitle"></span>
-            <button type="button" class="cs-center-caption__btn" id="csBackToRingBtn">← Back to Ring</button>
           </div>
         </div>
       </section>`;
 
     const stage = document.getElementById('csStage');
     const ringEl = document.getElementById('csRing');
-    const captionEl = document.getElementById('csCaption');
-    const captionTitleEl = document.getElementById('csCaptionTitle');
-    const backToRingBtn = document.getElementById('csBackToRingBtn');
-    const autoBtn = document.getElementById('csAutoBtn');
     const thumbEls = Array.from(ringEl.querySelectorAll('.cs-thumb'));
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -792,19 +780,15 @@
     let dragVel = 0;
     let mode = 'ring'; // 'ring' | 'expanded'
     let activeIdx = -1;
-    let autoPlay = !reducedMotion;
-    let cycleClock = 0;
 
     const states = curated.map((photo, idx) => {
       const preset = sizePresets[idx % sizePresets.length];
       const angle = (idx / curated.length) * Math.PI * 2 + (angleJitters[idx % angleJitters.length] || 0);
       const rMult = radialMults[idx % radialMults.length] || 1;
       const el = thumbEls[idx];
-      const title = formatPhotoTitle(photo.name, idx);
       return {
         idx,
         photo,
-        title,
         el,
         baseW: preset.w,
         baseH: preset.h,
@@ -822,7 +806,6 @@
     function enterRing() {
       mode = 'ring';
       activeIdx = -1;
-      captionEl?.classList.remove('is-visible');
       states.forEach((s) => s.el.classList.remove('is-center'));
     }
 
@@ -831,8 +814,6 @@
       if (!target) return;
       mode = 'expanded';
       activeIdx = idx;
-      if (captionTitleEl) captionTitleEl.textContent = target.title;
-      captionEl?.classList.add('is-visible');
       states.forEach((s, i) => s.el.classList.toggle('is-center', i === idx));
       const pre = new Image();
       pre.src = `https://drive.google.com/thumbnail?id=${target.photo.id}&sz=w1400`;
@@ -840,25 +821,21 @@
 
     csCollapseHandler = () => {
       if (mode === 'expanded') {
-        autoPlay = false;
-        updateAutoToggleUi();
         enterRing();
         return true;
       }
       return false;
     };
 
-    function updateAutoToggleUi() {
-      if (!autoBtn) return;
-      autoBtn.textContent = autoPlay ? 'Auto' : 'Paused';
-      autoBtn.classList.toggle('is-active', autoPlay);
-    }
-
-    autoBtn?.addEventListener('click', () => {
-      autoPlay = !autoPlay;
-      updateAutoToggleUi();
-      if (autoPlay && mode !== 'ring') enterRing();
-    });
+    // Mouse wheel / trackpad scroll rotates the ring horizontally
+    stage.addEventListener('wheel', (e) => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 0.5) return;
+      e.preventDefault();
+      if (mode === 'expanded') enterRing();
+      dragVel += delta * 0.0085;
+      dragVel = Math.max(-5.5, Math.min(5.5, dragVel));
+    }, { passive: false });
 
     // Click & drag anywhere on the stage to spin the ring smoothly
     let dragging = false;
@@ -870,7 +847,6 @@
     let lastMoveTs = 0;
 
     stage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('#csCaption')) return;
       dragging = true;
       dragMoved = false;
       startX = e.clientX;
@@ -888,10 +864,6 @@
       if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
         dragMoved = true;
         if (mode === 'expanded') enterRing();
-        if (autoPlay) {
-          autoPlay = false;
-          updateAutoToggleUi();
-        }
       }
       if (!dragMoved) return;
       const rect = stage.getBoundingClientRect();
@@ -927,9 +899,7 @@
         dragMoved = false;
         return;
       }
-      if (mode === 'expanded' && !e.target.closest('.cs-thumb.is-center') && !e.target.closest('#csCaption')) {
-        autoPlay = false;
-        updateAutoToggleUi();
+      if (mode === 'expanded' && !e.target.closest('.cs-thumb.is-center')) {
         enterRing();
       }
     });
@@ -941,8 +911,6 @@
           dragMoved = false;
           return;
         }
-        autoPlay = false;
-        updateAutoToggleUi();
         if (mode === 'expanded' && activeIdx === st.idx) {
           enterRing();
         } else {
@@ -950,32 +918,6 @@
         }
       });
     });
-
-    backToRingBtn?.addEventListener('click', () => {
-      autoPlay = false;
-      updateAutoToggleUi();
-      enterRing();
-    });
-
-    // Calm rhythm loop: rotate -> pause & expand -> return -> rotate
-    function applyAutoChoreography(t) {
-      const cyc = t % 28;
-      if (cyc < 9.5) {
-        if (mode !== 'ring') enterRing();
-      } else if (cyc < 13.0) {
-        if (mode !== 'expanded' || activeIdx !== 0) enterExpanded(0);
-      } else if (cyc < 15.0) {
-        if (mode !== 'ring') enterRing();
-      } else if (cyc < 18.5) {
-        if (mode !== 'expanded' || activeIdx !== 1) enterExpanded(1);
-      } else if (cyc < 20.5) {
-        if (mode !== 'ring') enterRing();
-      } else if (cyc < 24.0) {
-        if (mode !== 'expanded' || activeIdx !== 2) enterExpanded(2);
-      } else {
-        if (mode !== 'ring') enterRing();
-      }
-    }
 
     let lastTs = performance.now();
     function tick(now) {
@@ -986,35 +928,30 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
 
-      if (autoPlay) {
-        cycleClock += dt;
-        applyAutoChoreography(cycleClock);
-      }
-
       if (!dragging) {
         if (Math.abs(dragVel) > 0.002) {
           orbitAngle += dragVel * dt;
           dragVel *= Math.pow(0.06, dt);
-        } else if (mode === 'ring' && autoPlay && !reducedMotion) {
-          orbitAngle += dt * 0.13;
+        } else if (mode === 'ring' && !reducedMotion) {
+          orbitAngle += dt * 0.11;
         }
       }
 
-      const sw = stage.clientWidth || 800;
-      const sh = stage.clientHeight || 540;
+      const sw = stage.clientWidth || 1200;
+      const sh = stage.clientHeight || 720;
       const cx = sw * 0.5;
       const cy = sh * 0.5;
-      const scaleFactor = Math.max(0.68, Math.min(1.12, sw / 960));
-      const rx = Math.min(sw * 0.34, 340);
-      const ry = Math.min(sh * 0.33, 205);
-      const centerW = Math.min(sw * 0.58, 460);
-      const centerH = Math.min(sh * 0.66, 420);
+      const scaleFactor = Math.max(0.75, Math.min(1.25, sw / 1040));
+      const rx = Math.min(sw * 0.36, 440);
+      const ry = Math.min(sh * 0.34, 270);
+      const centerW = Math.min(sw * 0.72, 620);
+      const centerH = Math.min(sh * 0.8, 600);
       const damp = reducedMotion ? 1 : 1 - Math.exp(-6.5 * dt);
 
       for (const st of states) {
         const isTarget = mode === 'expanded' && st.idx === activeIdx;
         const pushed = mode === 'expanded' && st.idx !== activeIdx;
-        const rFactor = pushed ? 1.48 : 1;
+        const rFactor = pushed ? 1.5 : 1;
 
         const tx = isTarget ? cx : cx + Math.cos(st.angle + orbitAngle) * rx * st.rMult * rFactor;
         const ty = isTarget ? cy : cy + Math.sin(st.angle + orbitAngle) * ry * st.rMult * rFactor;
