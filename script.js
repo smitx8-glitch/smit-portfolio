@@ -758,6 +758,10 @@
             <span class="cs-brand">SMIT</span>
             <span class="cs-space-tag">Creative Space · Drag or scroll to rotate</span>
           </div>
+          <div class="cs-bar__actions">
+            <button type="button" class="cs-scroll-btn" id="csTopBtn" title="Scroll to top">↑ Top</button>
+            <button type="button" class="cs-scroll-btn" id="csBottomBtn" title="Scroll to bottom">↓ Bottom</button>
+          </div>
         </div>
 
         <div class="cs-stage" id="csStage">
@@ -774,6 +778,15 @@
     const stage = document.getElementById('csStage');
     const ringEl = document.getElementById('csRing');
     const thumbEls = Array.from(ringEl.querySelectorAll('.cs-thumb'));
+    const topBtn = document.getElementById('csTopBtn');
+    const bottomBtn = document.getElementById('csBottomBtn');
+
+    topBtn?.addEventListener('click', () => {
+      roomView?.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    bottomBtn?.addEventListener('click', () => {
+      if (roomView) roomView.scrollTo({ top: roomView.scrollHeight, behavior: 'smooth' });
+    });
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let orbitAngle = 0;
@@ -827,22 +840,27 @@
       return false;
     };
 
-    // Mouse wheel / trackpad scroll rotates the ring horizontally
+    // Mouse wheel / trackpad scroll rotates the ring smoothly (outer side edges still scroll the page)
     stage.addEventListener('wheel', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / (rect.width || 1);
+      // Let outer 6% left/right edges pass wheel through to scroll the page if desired
+      if (relX < 0.06 || relX > 0.94) return;
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(delta) < 0.5) return;
       e.preventDefault();
       if (mode === 'expanded') enterRing();
-      dragVel += delta * 0.0085;
-      dragVel = Math.max(-5.5, Math.min(5.5, dragVel));
+      dragVel += delta * 0.016;
+      dragVel = Math.max(-11, Math.min(11, dragVel));
     }, { passive: false });
 
-    // Click & drag anywhere on the stage to spin the ring smoothly
+    // Click & drag (horizontal, vertical / upside-down, and circular) to spin the ring fast & smoothly
     let dragging = false;
     let dragMoved = false;
     let startX = 0;
     let startY = 0;
     let lastX = 0;
+    let lastY = 0;
     let lastAng = 0;
     let lastMoveTs = 0;
 
@@ -852,6 +870,7 @@
       startX = e.clientX;
       startY = e.clientY;
       lastX = e.clientX;
+      lastY = e.clientY;
       const rect = stage.getBoundingClientRect();
       lastAng = Math.atan2(e.clientY - (rect.top + rect.height * 0.5), e.clientX - (rect.left + rect.width * 0.5));
       lastMoveTs = performance.now();
@@ -874,15 +893,20 @@
       if (dAng > Math.PI) dAng -= Math.PI * 2;
       if (dAng < -Math.PI) dAng += Math.PI * 2;
       const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
       const distFromCenter = Math.hypot(e.clientX - cx, e.clientY - cy);
-      const stepDelta = distFromCenter > 55 ? dAng : dx * 0.006;
+      // Support circular, horizontal, AND vertical (upside-down) dragging smoothly anywhere on the stage
+      const stepDelta = distFromCenter > 48
+        ? dAng * 1.45 + (Math.abs(dy) > Math.abs(dx) && Math.abs(e.clientX - cx) < 90 ? dy * 0.004 : 0)
+        : (dx + dy) * 0.009;
 
       orbitAngle += stepDelta;
       const now = performance.now();
       const dtMove = Math.max(0.004, (now - lastMoveTs) / 1000);
-      dragVel = Math.max(-4.5, Math.min(4.5, stepDelta / dtMove));
+      dragVel = Math.max(-11, Math.min(11, stepDelta / dtMove));
       lastAng = ang;
       lastX = e.clientX;
+      lastY = e.clientY;
       lastMoveTs = now;
     });
 
@@ -931,27 +955,28 @@
       if (!dragging) {
         if (Math.abs(dragVel) > 0.002) {
           orbitAngle += dragVel * dt;
-          dragVel *= Math.pow(0.06, dt);
+          dragVel *= Math.pow(0.14, dt);
         } else if (mode === 'ring' && !reducedMotion) {
-          orbitAngle += dt * 0.11;
+          orbitAngle += dt * 0.14;
         }
       }
 
       const sw = stage.clientWidth || 1200;
-      const sh = stage.clientHeight || 720;
+      const sh = stage.clientHeight || 680;
       const cx = sw * 0.5;
       const cy = sh * 0.5;
-      const scaleFactor = Math.max(0.75, Math.min(1.25, sw / 1040));
+      const scaleFactor = Math.max(0.75, Math.min(1.22, sw / 1040));
       const rx = Math.min(sw * 0.36, 440);
-      const ry = Math.min(sh * 0.34, 270);
+      const ry = Math.min(sh * 0.34, 255);
       const centerW = Math.min(sw * 0.72, 620);
-      const centerH = Math.min(sh * 0.8, 600);
-      const damp = reducedMotion ? 1 : 1 - Math.exp(-6.5 * dt);
+      const centerH = Math.min(sh * 0.8, 580);
+      const damp = reducedMotion ? 1 : 1 - Math.exp(-9.5 * dt);
+      const velScale = Math.min(0.12, Math.abs(dragVel) * 0.015);
 
       for (const st of states) {
         const isTarget = mode === 'expanded' && st.idx === activeIdx;
         const pushed = mode === 'expanded' && st.idx !== activeIdx;
-        const rFactor = pushed ? 1.5 : 1;
+        const rFactor = pushed ? 1.5 : 1 + velScale;
 
         const tx = isTarget ? cx : cx + Math.cos(st.angle + orbitAngle) * rx * st.rMult * rFactor;
         const ty = isTarget ? cy : cy + Math.sin(st.angle + orbitAngle) * ry * st.rMult * rFactor;
