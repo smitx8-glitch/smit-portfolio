@@ -756,7 +756,7 @@
         <div class="cs-bar">
           <div class="cs-bar__left">
             <span class="cs-brand">SMIT</span>
-            <span class="cs-space-tag">Creative Space · Drag or scroll to rotate</span>
+            <span class="cs-space-tag">Creative Space</span>
           </div>
         </div>
 
