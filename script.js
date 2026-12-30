@@ -772,14 +772,39 @@
               </button>
             `).join('')}
           </div>
+
+          <div class="cs-pop-info" id="csPopInfo" aria-hidden="true">
+            <span class="cs-pop-info__topic" id="csPopTopic"></span>
+            <span class="cs-pop-info__skill" id="csPopSkill"></span>
+          </div>
         </div>
       </section>`;
 
     const stage = document.getElementById('csStage');
     const ringEl = document.getElementById('csRing');
+    const popInfoEl = document.getElementById('csPopInfo');
+    const popTopicEl = document.getElementById('csPopTopic');
+    const popSkillEl = document.getElementById('csPopSkill');
     const thumbEls = Array.from(ringEl.querySelectorAll('.cs-thumb'));
     const topBtn = document.getElementById('csTopBtn');
     const bottomBtn = document.getElementById('csBottomBtn');
+
+    const topicPresets = [
+      { topic: 'Editorial Portrait', skill: 'RAW Color Grading' },
+      { topic: 'Studio Lookbook', skill: 'Skin & Light Retouch' },
+      { topic: 'Cultural Portrait', skill: 'Tone & Contrast Match' },
+      { topic: 'Golden Hour Shot', skill: 'Highlight Recovery' },
+      { topic: 'Warm Film Frame', skill: 'Preset Color Finish' },
+      { topic: 'Candid Lifestyle', skill: 'Natural Skin Finish' },
+      { topic: 'Moody Contrast Edit', skill: 'Color & Shadow Depth' },
+      { topic: 'Clean Studio Cut', skill: 'Background Cleanup' },
+      { topic: 'Heritage Architecture', skill: 'Detail & Sharpness' },
+      { topic: 'Soft Daylight Look', skill: 'Balanced Tone Grade' },
+      { topic: 'Vibrant Celebration', skill: 'True Color Grading' },
+      { topic: 'Temple Framing', skill: 'Perspective & Tone' },
+      { topic: 'Crisp Street Study', skill: 'Dynamic Range Edit' },
+      { topic: 'Classic Portrait', skill: 'Clean Skin Retouch' },
+    ];
 
     topBtn?.addEventListener('click', () => {
       roomView?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -819,6 +844,8 @@
     function enterRing() {
       mode = 'ring';
       activeIdx = -1;
+      popInfoEl?.classList.remove('is-visible');
+      popInfoEl?.setAttribute('aria-hidden', 'true');
       states.forEach((s) => s.el.classList.remove('is-center'));
     }
 
@@ -827,6 +854,11 @@
       if (!target) return;
       mode = 'expanded';
       activeIdx = idx;
+      const meta = topicPresets[idx % topicPresets.length];
+      if (popTopicEl) popTopicEl.textContent = meta.topic;
+      if (popSkillEl) popSkillEl.textContent = meta.skill;
+      popInfoEl?.classList.add('is-visible');
+      popInfoEl?.setAttribute('aria-hidden', 'false');
       states.forEach((s, i) => s.el.classList.toggle('is-center', i === idx));
       const pre = new Image();
       pre.src = `https://drive.google.com/thumbnail?id=${target.photo.id}&sz=w1400`;
