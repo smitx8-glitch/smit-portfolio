@@ -758,10 +758,6 @@
             <span class="cs-brand">SMIT</span>
             <span class="cs-space-tag">Creative Space · Drag or scroll to rotate</span>
           </div>
-          <div class="cs-bar__actions">
-            <button type="button" class="cs-scroll-btn" id="csTopBtn" title="Scroll to top">↑ Top</button>
-            <button type="button" class="cs-scroll-btn" id="csBottomBtn" title="Scroll to bottom">↓ Bottom</button>
-          </div>
         </div>
 
         <div class="cs-stage" id="csStage">
@@ -786,8 +782,6 @@
     const popTopicEl = document.getElementById('csPopTopic');
     const popSkillEl = document.getElementById('csPopSkill');
     const thumbEls = Array.from(ringEl.querySelectorAll('.cs-thumb'));
-    const topBtn = document.getElementById('csTopBtn');
-    const bottomBtn = document.getElementById('csBottomBtn');
 
     const topicPresets = [
       { topic: 'Editorial Portrait', skill: 'RAW Color Grading' },
@@ -805,13 +799,6 @@
       { topic: 'Crisp Street Study', skill: 'Dynamic Range Edit' },
       { topic: 'Classic Portrait', skill: 'Clean Skin Retouch' },
     ];
-
-    topBtn?.addEventListener('click', () => {
-      roomView?.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    bottomBtn?.addEventListener('click', () => {
-      if (roomView) roomView.scrollTo({ top: roomView.scrollHeight, behavior: 'smooth' });
-    });
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let orbitAngle = 0;
