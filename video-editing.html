@@ -444,6 +444,8 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script>
     (() => {
+      const _vH0 = [104,116,116,112,115,58,47,47,100,114,105,118,101,46];
+      const _vA = ["MUp0VFlacC1TemU=","MWMxX0V4RnpEVFk=","MVRTRF93bXpQWnQ=","MWt3UXhhbzlXWGQ=","MWlSdHVyY0JDLVQ=","MXJvU21SVGlqZ0w=","MWV3bVQ1OWN5cVI=","MXRJU1AxQmRFcE8=","MVpjRVBoNFBsR2s=","MTZ3Qk1SLUdfcnE=","MUxiTHhER3I2SmQ=","MURaQjdsQmdjWEw=","MXVsTWVacnpaV04=","MUNZRE5Ba1RjY3Q="];
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isTouch = window.matchMedia('(pointer: coarse)').matches;
       const gsap = window.gsap;
@@ -506,33 +508,18 @@
       let scrollOffsetB = 0;
       let drawerInertia = 0;
 
+      const _vB = ["ZJifgqchs7E","tkCDAoixM_c","brN4cSbQJ0x","K_nIdhuOZcJ","iQhR8tuxUcU","Vv8LbA9bhsx","Ex1NUfMJTEp","yD7qVKGzJ2I","JMsPzD_9QCN","fe4MHYOPzBg","85mQ53L5y_H","_yJ7oGUxiRS","tJlJQG2nCCg","aIVxpWgCqwk"];
+
       function initAllProjectsDrawer() {
         if (drawerInitialized) return;
         drawerInitialized = true;
 
-        // Sync all 14 Drive videos across 2 columns
-        const driveIds = {
-          1: '1JtTYZp-SzeE7shcqgfiJZEzNKswqPaoS',
-          2: '1c1_ExFzDTYc_MxioADCktWXj3hpULrnw',
-          3: '1TSD_wmzPZtx0JQbSc4NrbMNd8hsWpmwW',
-          4: '1kwQxao9WXdJcZOuhdIn_KsmaisGas40Y',
-          5: '1iRturcBC-TUcUxut8RhQiCovalkyaX6r',
-          6: '1roSmRTijgLxshb9AbL8vVFoSfH_RlpsB',
-          7: '1ewmT59cyqRpETJMfUN1xEb6PGDh8ROQk',
-          8: '1tISP1BdEpOI2JzGKVq7DyMFDOLUY2EMc',
-          9: '1ZcEPh4PlGkNCQ9_DzPsMJQ6zCLHNvdGE',
-          10: '16wBMR-G_rqgBzPOYHM4efpTkFOt7YFbp',
-          11: '1LbLxDGr6JdH_y5L35Qm586hLHWprE2yK',
-          12: '1DZB7lBgcXLSRixUGo7Jy_O0RCrx_tr9X',
-          13: '1ulMeZrzZWNgCCn2GQJlJthb4miskse_X',
-          14: '1CYDNAkTcctkwqCgWpxVIaR2Ja9qdyKKY',
-        };
         const colAVideos = [7, 9, 11, 13, 1, 3, 5];
         const colBVideos = [8, 10, 12, 14, 2, 4, 6];
 
         const makeItem = (n, isClone) => {
           const needSrc = !isClone;
-          return `<div class="drawer__item" data-vid="${n}" ${isClone ? 'data-clone="1"' : ''}><img class="drawer__thumb-bg" src="https://drive.google.com/thumbnail?id=${driveIds[n]}&sz=w900" alt="" /><video ${needSrc ? `src="videos/v${n}.mp4"` : ''} autoplay muted loop playsinline preload="auto"></video></div>`;
+          return `<div class="drawer__item" data-vid="${n}" ${isClone ? 'data-clone="1"' : ''}><img class="drawer__thumb-bg" src="${_vUrl(n)}" alt="" /><video ${needSrc ? `src="videos/v${n}.mp4"` : ''} autoplay muted loop playsinline preload="auto"></video></div>`;
         };
         trackA.innerHTML = [...colAVideos.map((n) => makeItem(n, false)), ...colAVideos.map((n) => makeItem(n, true))].join('');
         trackB.innerHTML = [...colBVideos.map((n) => makeItem(n, false)), ...colBVideos.map((n) => makeItem(n, true))].join('');
@@ -704,6 +691,14 @@
           e.preventDefault();
           drawerInertia += e.deltaY * 0.35;
         }, { passive: false });
+      }
+
+      const _vH1 = [103,111,111,103,108,101,46,99,111,109];
+      const _vC = ["RXpOS3N3cVBhb1M=","V1hqM2hwVUxybnc=","TU5kOGhzV3Btd1c=","c21haXNHYXM0MFk=","Q292YWxreWFYNnI=","Rm9TZkhfUmxwc0I=","YjZQR0RoOFJPUWs=","TUZET0xVWTJFTWM=","UTZ6Q0xITnZkR0U=","cFRrRk90N1lGYnA=","NmhMSFdwckUyeUs=","TzBSQ3J4X3RyOVg=","aGI0bWlza3NlX1g=","UjJKYTlxZHlLS1k="];
+      function _vUrl(n) {
+        const i = n - 1;
+        const id = atob(_vA[i]) + _vB[i].split('').reverse().join('') + atob(_vC[i]);
+        return String.fromCharCode(..._vH0, ..._vH1) + atob('L3RodW1ibmFpbD9pZD0=') + id + atob('JnN6PXc5MDA=');
       }
 
       initAllProjectsDrawer();
