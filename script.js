@@ -663,7 +663,6 @@
   const passageVeil = document.getElementById('passageVeil');
   const roomView = document.getElementById('roomView');
   const roomBackBtn = document.getElementById('roomBackBtn');
-  const roomDriveFolderBtn = document.getElementById('roomDriveFolderBtn');
   const roomViewEyebrow = document.getElementById('roomViewEyebrow');
   const roomViewTitle = document.getElementById('roomViewTitle');
   const roomViewSub = document.getElementById('roomViewSub');
@@ -692,12 +691,14 @@
   let fanVisHandler = null;
   let flyInTl = null;
   let csRaf = null;
+  let csCollapseHandler = null;
 
   function stopCreativeSpace() {
     if (csRaf) {
       cancelAnimationFrame(csRaf);
       csRaf = null;
     }
+    csCollapseHandler = null;
   }
 
   function stopFanCarousel() {
@@ -750,19 +751,14 @@
     const angleJitters = [0.08, -0.09, 0.12, -0.05, 0.1, -0.11, 0.06, -0.08, 0.11, -0.06, 0.07, -0.1, 0.05, -0.07];
     const radialMults = [0.88, 1.08, 0.94, 1.13, 0.85, 1.04, 0.92, 1.11, 0.87, 1.06, 0.95, 1.1, 0.9, 1.03];
 
-    const numCount = Math.min(6, curated.length);
-
     roomProjectsGrid.innerHTML = `
       <section class="cs-space" id="creativeSpace">
         <div class="cs-bar">
           <div class="cs-bar__left">
             <span class="cs-brand">SMIT</span>
-            <span class="cs-space-tag">Creative Space</span>
+            <span class="cs-space-tag">Creative Space · Drag to rotate</span>
           </div>
-          <div class="cs-nums" role="toolbar" aria-label="Featured photo chapters">
-            ${Array.from({ length: numCount }, (_, i) => `
-              <button type="button" class="cs-num-btn" data-cs-num="${i}">${String(i + 1).padStart(2, '0')}</button>
-            `).join('')}
+          <div class="cs-nums" role="toolbar" aria-label="Ring controls">
             <button type="button" class="cs-num-btn is-active" id="csAutoBtn" title="Toggle calm auto rhythm">Auto</button>
           </div>
         </div>
@@ -778,37 +774,7 @@
 
           <div class="cs-center-caption" id="csCaption">
             <span class="cs-center-caption__title" id="csCaptionTitle"></span>
-            <button type="button" class="cs-center-caption__btn" id="csOpenProjectBtn">Project Info ↗</button>
-          </div>
-
-          <div class="cs-project" id="csProject" aria-hidden="true">
-            <div class="cs-project__bar">
-              <button type="button" class="cs-project__btn is-dark" id="csProjectInfoBtn">Project Info</button>
-              <button type="button" class="cs-project__btn" id="csBackToRingBtn">← Back to Ring</button>
-            </div>
-
-            <div class="cs-project__body">
-              <div class="cs-project__info-drawer" id="csInfoDrawer">
-                <h4 id="csInfoHeading">Photo Editing · Showcase</h4>
-                <p id="csInfoCopy">RAW color grading, tonal balancing, skin &amp; texture retouching, and final print/web finishing crafted by Smit.</p>
-                <a class="cs-project__btn is-dark" id="csDriveDirectLink" href="${d.driveFolderUrl || 'https://drive.google.com/'}" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a>
-              </div>
-
-              <div class="cs-laptop">
-                <div class="cs-laptop__lid">
-                  <div class="cs-laptop__cam"></div>
-                  <div class="cs-laptop__screen">
-                    <img id="csLaptopImg" src="" alt="" />
-                  </div>
-                </div>
-                <div class="cs-laptop__base"></div>
-              </div>
-            </div>
-
-            <div class="cs-project__foot">
-              <span class="cs-project__title" id="csProjectTitle"></span>
-              <span class="cs-project__meta">SMIT · Color Grading &amp; Retouching</span>
-            </div>
+            <button type="button" class="cs-center-caption__btn" id="csBackToRingBtn">← Back to Ring</button>
           </div>
         </div>
       </section>`;
@@ -817,22 +783,14 @@
     const ringEl = document.getElementById('csRing');
     const captionEl = document.getElementById('csCaption');
     const captionTitleEl = document.getElementById('csCaptionTitle');
-    const openProjBtn = document.getElementById('csOpenProjectBtn');
-    const projectEl = document.getElementById('csProject');
-    const laptopImg = document.getElementById('csLaptopImg');
-    const projectTitleEl = document.getElementById('csProjectTitle');
-    const infoHeadingEl = document.getElementById('csInfoHeading');
-    const infoDrawerEl = document.getElementById('csInfoDrawer');
-    const infoBtn = document.getElementById('csProjectInfoBtn');
     const backToRingBtn = document.getElementById('csBackToRingBtn');
-    const driveDirectLink = document.getElementById('csDriveDirectLink');
     const autoBtn = document.getElementById('csAutoBtn');
-    const numBtns = Array.from(document.querySelectorAll('[data-cs-num]'));
     const thumbEls = Array.from(ringEl.querySelectorAll('.cs-thumb'));
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let orbitAngle = 0;
-    let mode = 'ring'; // 'ring' | 'expanded' | 'project'
+    let dragVel = 0;
+    let mode = 'ring'; // 'ring' | 'expanded'
     let activeIdx = -1;
     let autoPlay = !reducedMotion;
     let cycleClock = 0;
@@ -861,31 +819,10 @@
       };
     });
 
-    function syncProjectData(st) {
-      if (!st) return;
-      const highRes = `https://drive.google.com/thumbnail?id=${st.photo.id}&sz=w1400`;
-      if (laptopImg) {
-        laptopImg.src = highRes;
-        laptopImg.alt = st.title;
-      }
-      if (projectTitleEl) projectTitleEl.textContent = st.title;
-      if (infoHeadingEl) infoHeadingEl.textContent = st.title;
-      if (driveDirectLink) driveDirectLink.href = `https://drive.google.com/file/d/${st.photo.id}/view`;
-    }
-
-    function setNumberActive(idx) {
-      numBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === idx));
-    }
-
     function enterRing() {
       mode = 'ring';
       activeIdx = -1;
-      setNumberActive(-1);
       captionEl?.classList.remove('is-visible');
-      ringEl?.classList.remove('is-sliding-up');
-      projectEl?.classList.remove('is-open');
-      projectEl?.setAttribute('aria-hidden', 'true');
-      infoDrawerEl?.classList.remove('is-open');
       states.forEach((s) => s.el.classList.remove('is-center'));
     }
 
@@ -894,33 +831,22 @@
       if (!target) return;
       mode = 'expanded';
       activeIdx = idx;
-      setNumberActive(idx < numCount ? idx : -1);
-      ringEl?.classList.remove('is-sliding-up');
-      projectEl?.classList.remove('is-open');
-      projectEl?.setAttribute('aria-hidden', 'true');
-      infoDrawerEl?.classList.remove('is-open');
       if (captionTitleEl) captionTitleEl.textContent = target.title;
       captionEl?.classList.add('is-visible');
       states.forEach((s, i) => s.el.classList.toggle('is-center', i === idx));
-      syncProjectData(target);
-      // Preload high-res image for smooth slide-up transition
       const pre = new Image();
       pre.src = `https://drive.google.com/thumbnail?id=${target.photo.id}&sz=w1400`;
     }
 
-    function enterProject(idx) {
-      const targetIdx = idx >= 0 ? idx : 0;
-      const target = states[targetIdx];
-      if (!target) return;
-      activeIdx = targetIdx;
-      mode = 'project';
-      setNumberActive(targetIdx < numCount ? targetIdx : -1);
-      syncProjectData(target);
-      captionEl?.classList.remove('is-visible');
-      ringEl?.classList.add('is-sliding-up');
-      projectEl?.classList.add('is-open');
-      projectEl?.setAttribute('aria-hidden', 'false');
-    }
+    csCollapseHandler = () => {
+      if (mode === 'expanded') {
+        autoPlay = false;
+        updateAutoToggleUi();
+        enterRing();
+        return true;
+      }
+      return false;
+    };
 
     function updateAutoToggleUi() {
       if (!autoBtn) return;
@@ -934,40 +860,95 @@
       if (autoPlay && mode !== 'ring') enterRing();
     });
 
-    numBtns.forEach((btn, i) => {
-      btn.addEventListener('click', () => {
+    // Click & drag anywhere on the stage to spin the ring smoothly
+    let dragging = false;
+    let dragMoved = false;
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastAng = 0;
+    let lastMoveTs = 0;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('#csCaption')) return;
+      dragging = true;
+      dragMoved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      lastX = e.clientX;
+      const rect = stage.getBoundingClientRect();
+      lastAng = Math.atan2(e.clientY - (rect.top + rect.height * 0.5), e.clientX - (rect.left + rect.width * 0.5));
+      lastMoveTs = performance.now();
+      dragVel = 0;
+      stage.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
+        dragMoved = true;
+        if (mode === 'expanded') enterRing();
+        if (autoPlay) {
+          autoPlay = false;
+          updateAutoToggleUi();
+        }
+      }
+      if (!dragMoved) return;
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const ang = Math.atan2(e.clientY - cy, e.clientX - cx);
+      let dAng = ang - lastAng;
+      if (dAng > Math.PI) dAng -= Math.PI * 2;
+      if (dAng < -Math.PI) dAng += Math.PI * 2;
+      const dx = e.clientX - lastX;
+      const distFromCenter = Math.hypot(e.clientX - cx, e.clientY - cy);
+      const stepDelta = distFromCenter > 55 ? dAng : dx * 0.006;
+
+      orbitAngle += stepDelta;
+      const now = performance.now();
+      const dtMove = Math.max(0.004, (now - lastMoveTs) / 1000);
+      dragVel = Math.max(-4.5, Math.min(4.5, stepDelta / dtMove));
+      lastAng = ang;
+      lastX = e.clientX;
+      lastMoveTs = now;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove('is-dragging');
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    stage.addEventListener('click', (e) => {
+      if (dragMoved) {
+        dragMoved = false;
+        return;
+      }
+      if (mode === 'expanded' && !e.target.closest('.cs-thumb.is-center') && !e.target.closest('#csCaption')) {
         autoPlay = false;
         updateAutoToggleUi();
-        if (mode === 'expanded' && activeIdx === i) {
-          enterProject(i);
-        } else {
-          enterExpanded(i);
-        }
-      });
+        enterRing();
+      }
     });
 
     states.forEach((st) => {
-      st.el.addEventListener('click', () => {
+      st.el.addEventListener('click', (e) => {
+        if (dragMoved) {
+          e.stopPropagation();
+          dragMoved = false;
+          return;
+        }
         autoPlay = false;
         updateAutoToggleUi();
         if (mode === 'expanded' && activeIdx === st.idx) {
-          enterProject(st.idx);
+          enterRing();
         } else {
           enterExpanded(st.idx);
         }
       });
-    });
-
-    openProjBtn?.addEventListener('click', () => {
-      autoPlay = false;
-      updateAutoToggleUi();
-      enterProject(activeIdx);
-    });
-
-    infoBtn?.addEventListener('click', () => {
-      autoPlay = false;
-      updateAutoToggleUi();
-      infoDrawerEl?.classList.toggle('is-open');
     });
 
     backToRingBtn?.addEventListener('click', () => {
@@ -976,29 +957,21 @@
       enterRing();
     });
 
-    // Calm 32s rhythm loop: rotate (0-12s) -> expand #1 (12-15.2s) -> ring (15.2-16.8s)
-    // -> expand #2 (16.8-19s) -> slide-up Project View (19-23.5s) -> ring (23.5-24.8s)
-    // -> expand #3 (24.8-27.8s) -> ring (27.8-28.8s) -> expand #4 (28.8-31.4s) -> ring
+    // Calm rhythm loop: rotate -> pause & expand -> return -> rotate
     function applyAutoChoreography(t) {
-      const cyc = t % 32.5;
-      if (cyc < 10.5) {
+      const cyc = t % 28;
+      if (cyc < 9.5) {
         if (mode !== 'ring') enterRing();
-      } else if (cyc < 13.8) {
+      } else if (cyc < 13.0) {
         if (mode !== 'expanded' || activeIdx !== 0) enterExpanded(0);
-      } else if (cyc < 15.3) {
+      } else if (cyc < 15.0) {
         if (mode !== 'ring') enterRing();
-      } else if (cyc < 17.5) {
+      } else if (cyc < 18.5) {
         if (mode !== 'expanded' || activeIdx !== 1) enterExpanded(1);
-      } else if (cyc < 22.2) {
-        if (mode !== 'project' || activeIdx !== 1) enterProject(1);
-      } else if (cyc < 23.8) {
+      } else if (cyc < 20.5) {
         if (mode !== 'ring') enterRing();
-      } else if (cyc < 26.8) {
+      } else if (cyc < 24.0) {
         if (mode !== 'expanded' || activeIdx !== 2) enterExpanded(2);
-      } else if (cyc < 28.0) {
-        if (mode !== 'ring') enterRing();
-      } else if (cyc < 30.8) {
-        if (mode !== 'expanded' || activeIdx !== 3) enterExpanded(3);
       } else {
         if (mode !== 'ring') enterRing();
       }
@@ -1018,8 +991,13 @@
         applyAutoChoreography(cycleClock);
       }
 
-      if (mode === 'ring' && !reducedMotion) {
-        orbitAngle += dt * 0.13;
+      if (!dragging) {
+        if (Math.abs(dragVel) > 0.002) {
+          orbitAngle += dragVel * dt;
+          dragVel *= Math.pow(0.06, dt);
+        } else if (mode === 'ring' && autoPlay && !reducedMotion) {
+          orbitAngle += dt * 0.13;
+        }
       }
 
       const sw = stage.clientWidth || 800;
@@ -1029,13 +1007,13 @@
       const scaleFactor = Math.max(0.68, Math.min(1.12, sw / 960));
       const rx = Math.min(sw * 0.34, 340);
       const ry = Math.min(sh * 0.33, 205);
-      const centerW = Math.min(sw * 0.52, 420);
-      const centerH = Math.min(sh * 0.62, 390);
-      const damp = reducedMotion ? 1 : 1 - Math.exp(-6.2 * dt);
+      const centerW = Math.min(sw * 0.58, 460);
+      const centerH = Math.min(sh * 0.66, 420);
+      const damp = reducedMotion ? 1 : 1 - Math.exp(-6.5 * dt);
 
       for (const st of states) {
-        const isTarget = (mode === 'expanded' || mode === 'project') && st.idx === activeIdx;
-        const pushed = (mode === 'expanded' || mode === 'project') && st.idx !== activeIdx;
+        const isTarget = mode === 'expanded' && st.idx === activeIdx;
+        const pushed = mode === 'expanded' && st.idx !== activeIdx;
         const rFactor = pushed ? 1.48 : 1;
 
         const tx = isTarget ? cx : cx + Math.cos(st.angle + orbitAngle) * rx * st.rMult * rFactor;
@@ -1079,7 +1057,6 @@
     roomViewEyebrow.textContent = d.eyebrow;
     roomViewTitle.textContent = d.title;
     roomViewSub.textContent = d.sub;
-    if (roomDriveFolderBtn) roomDriveFolderBtn.href = d.driveFolderUrl || 'https://drive.google.com/';
     roomViewScope.innerHTML = d.items.map((item) => `<span class="scope-pill">${item}</span>`).join('');
 
     if (key === 'photo-editing') {
@@ -1217,10 +1194,6 @@
             <p class="proj-card__desc">${p.desc}</p>
             <div class="proj-card__tags">${p.tags.map((t) => `<span>${t}</span>`).join('')}</div>
           </div>
-          <a class="proj-card__link" href="${p.driveUrl}" target="_blank" rel="noopener noreferrer">
-            <span>Open Folder</span>
-            <span aria-hidden="true">↗</span>
-          </a>
         </article>`;
 
     roomProjectsGrid.innerHTML = `
@@ -1523,6 +1496,9 @@
   roomBackBtn?.addEventListener('click', closeRoomView);
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (roomView?.classList.contains('is-open') && csCollapseHandler && csCollapseHandler()) {
+        return;
+      }
       closeRoomView();
       closeAllModals();
       closeMenu();
