@@ -2385,6 +2385,13 @@ html[data-mode="dark"] .story__when { color: #D9C6C6; }
   border-radius: 1.5rem;
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(17, 17, 22, 0.06);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.cs-stage.is-dragging {
+  cursor: grabbing;
 }
 
 .cs-ring {
@@ -2423,7 +2430,14 @@ html[data-mode="dark"] .story__when { color: #D9C6C6; }
 
 .cs-thumb.is-center {
   border-radius: 0.9rem;
+  background: #ffffff;
+  padding: 6px;
   box-shadow: 0 28px 70px rgba(17, 17, 22, 0.16);
+}
+
+.cs-thumb.is-center img {
+  object-fit: contain;
+  border-radius: 0.65rem;
 }
 
 .cs-center-caption {
