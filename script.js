@@ -1483,10 +1483,10 @@
         doorsSec.classList.add('through');
         passageVeil?.classList.add('is-active');
         setTimeout(() => {
-          window.location.href = 'video-editing.html?v=24';
+          window.location.href = 'video-editing.html?v=25';
         }, 700);
       } else {
-        window.location.href = 'video-editing.html?v=24';
+        window.location.href = 'video-editing.html?v=25';
       }
       return;
     }
