@@ -5,6 +5,7 @@
     p: ["MXBEYThLZFVXdDY=","MVlybkJraEFIeXU=","MVhiLUxRQTE1aUc=","MVFvYmZXNElfcXo=","MTd3ckZnQ3o3VEo=","MWR6Z01KWmY1bDU=","MTd5OUNIZ2Jaa1E=","MTV0cFNhZ3dSWE8=","MWxsY0lCX3pVNng=","MU1XemJQYl9Gekc=","MUN3YlJyY2ozRzY=","MTAyRWwxZ3c2dFA=","MVN6cmpncG5qcks=","MUFlX2dFcWJfMlI=","MVZvYWhwQThodGc=","MVlMaTlqRVd1Vkc=","MVVPQlNkbTM1ZVI=","MUsweFUtaTFwQmw=","MXlFZnJBeER6dnQ=","MUZ6aU1sUXNBcHk="]
   };
   const html = document.documentElement;
+  document.addEventListener('dragstart', (e) => e.preventDefault());
   const params = new URLSearchParams(window.location.search);
   const skipIntro = params.get('skipIntro') === '1';
   const exitDoor = params.get('exitDoor');
@@ -1482,10 +1483,10 @@
         doorsSec.classList.add('through');
         passageVeil?.classList.add('is-active');
         setTimeout(() => {
-          window.location.href = 'video-editing.html?v=22';
+          window.location.href = 'video-editing.html?v=23';
         }, 700);
       } else {
-        window.location.href = 'video-editing.html?v=22';
+        window.location.href = 'video-editing.html?v=23';
       }
       return;
     }
