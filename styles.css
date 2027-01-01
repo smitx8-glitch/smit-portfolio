@@ -1925,18 +1925,20 @@ html[data-mode="dark"] .story__when { color: #D9C6C6; }
 /* Ability Card Modal (Loader -> 3D Lanyard Card) */
 .ability-modal {
   user-select: none;
+  z-index: 105;
 }
 
 .ability-modal .modal__backdrop {
-  background: rgba(14, 13, 13, 0.9);
-  backdrop-filter: blur(12px);
+  background: rgba(14, 13, 13, 0.92);
+  backdrop-filter: blur(14px);
 }
 
 .lanyard-modal-wrap {
-  position: relative;
+  position: fixed;
+  inset: 0;
   z-index: 3;
-  width: min(94vw, 760px);
-  height: min(88vh, 720px);
+  width: 100vw;
+  height: 100vh;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.45s ease;
@@ -1948,10 +1950,10 @@ html[data-mode="dark"] .story__when { color: #D9C6C6; }
 }
 
 .lanyard-modal-wrap .tcg-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 10;
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 20;
 }
 
 .lanyard {
