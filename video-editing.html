@@ -365,6 +365,7 @@
       border-radius: 10px;
       overflow: hidden;
       background: #dfe1ec;
+      user-select: none;
     }
     .drawer__item video {
       position: relative;
@@ -373,6 +374,8 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
     }
     .drawer__thumb-bg {
       position: absolute;
@@ -382,6 +385,9 @@
       object-fit: cover;
       z-index: 1;
       display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
     }
     .drawer__item video.is-rotated {
       position: absolute;
@@ -447,6 +453,7 @@
       const _vH0 = [104,116,116,112,115,58,47,47,100,114,105,118,101,46];
       const _vA = ["MUp0VFlacC1TemU=","MWMxX0V4RnpEVFk=","MVRTRF93bXpQWnQ=","MWt3UXhhbzlXWGQ=","MWlSdHVyY0JDLVQ=","MXJvU21SVGlqZ0w=","MWV3bVQ1OWN5cVI=","MXRJU1AxQmRFcE8=","MVpjRVBoNFBsR2s=","MTZ3Qk1SLUdfcnE=","MUxiTHhER3I2SmQ=","MURaQjdsQmdjWEw=","MXVsTWVacnpaV04=","MUNZRE5Ba1RjY3Q="];
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.addEventListener('dragstart', (e) => e.preventDefault());
       const isTouch = window.matchMedia('(pointer: coarse)').matches;
       const gsap = window.gsap;
       gsap.registerPlugin(window.ScrollTrigger);
@@ -519,7 +526,7 @@
 
         const makeItem = (n, isClone) => {
           const needSrc = !isClone;
-          return `<div class="drawer__item" data-vid="${n}" ${isClone ? 'data-clone="1"' : ''}><img class="drawer__thumb-bg" src="${_vUrl(n)}" alt="" /><video ${needSrc ? `src="videos/v${n}.mp4"` : ''} autoplay muted loop playsinline preload="auto"></video></div>`;
+          return `<div class="drawer__item" data-vid="${n}" ${isClone ? 'data-clone="1"' : ''}><img class="drawer__thumb-bg" src="${_vUrl(n)}" alt="" draggable="false" /><video ${needSrc ? `src="videos/v${n}.mp4"` : ''} autoplay muted loop playsinline preload="auto"></video></div>`;
         };
         trackA.innerHTML = [...colAVideos.map((n) => makeItem(n, false)), ...colAVideos.map((n) => makeItem(n, true))].join('');
         trackB.innerHTML = [...colBVideos.map((n) => makeItem(n, false)), ...colBVideos.map((n) => makeItem(n, true))].join('');
