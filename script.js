@@ -336,26 +336,103 @@
   }
   setInterval(nextRole, 3500);
 
-  // 4. Menu Overlay
+  // 4. Staggered Left Menu Drawer (GSAP) — keeps top-left MENU button without +/X icon animation
   const menuOverlay = document.getElementById('menuOverlay');
   const menuOpenBtn = document.getElementById('menuOpenBtn');
-  const menuCloseBtn = document.getElementById('menuCloseBtn');
+  const menuOpenLabel = document.getElementById('menuOpenLabel');
+  const smPanel = document.getElementById('staggeredMenuPanel');
+  const smPrelayers = Array.from(document.querySelectorAll('#smPrelayers .sm-prelayer'));
+  let menuOpen = false;
+  let smOpenTl = null;
+  let smCloseTween = null;
+
+  if (smPanel && window.gsap) {
+    window.gsap.set([smPanel, ...smPrelayers], { xPercent: -100, opacity: 1 });
+  }
 
   function openMenu() {
-    if (!menuOverlay) return;
-    menuOverlay.classList.add('is-open');
+    if (!menuOverlay || !smPanel || menuOpen) return;
+    menuOpen = true;
+    menuOverlay.setAttribute('data-open', 'true');
     menuOverlay.setAttribute('aria-hidden', 'false');
+    smPanel.setAttribute('aria-hidden', 'false');
     if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'true');
-  }
-  function closeMenu() {
-    if (!menuOverlay) return;
-    menuOverlay.classList.remove('is-open');
-    menuOverlay.setAttribute('aria-hidden', 'true');
-    if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'false');
+    if (menuOpenLabel) menuOpenLabel.textContent = 'CLOSE';
+
+    if (window.gsap) {
+      const gsap = window.gsap;
+      smOpenTl?.kill();
+      smCloseTween?.kill();
+      const itemEls = Array.from(smPanel.querySelectorAll('.sm-panel-itemLabel'));
+      const numberEls = Array.from(smPanel.querySelectorAll('.sm-panel-list[data-numbering] .sm-panel-item'));
+      const socialTitle = smPanel.querySelector('.sm-socials-title');
+      const socialLinks = Array.from(smPanel.querySelectorAll('.sm-socials-link'));
+
+      if (itemEls.length) gsap.set(itemEls, { yPercent: 140, rotate: 10 });
+      if (numberEls.length) gsap.set(numberEls, { '--sm-num-opacity': 0 });
+      if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
+      if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
+
+      const tl = gsap.timeline();
+      smPrelayers.forEach((layer, i) => {
+        tl.fromTo(layer, { xPercent: -100, opacity: 1 }, { xPercent: 0, duration: 0.5, ease: 'power4.out' }, i * 0.07);
+      });
+      const lastTime = smPrelayers.length ? (smPrelayers.length - 1) * 0.07 : 0;
+      const panelInsertTime = lastTime + (smPrelayers.length ? 0.08 : 0);
+      const panelDuration = 0.65;
+      tl.fromTo(smPanel, { xPercent: -100, opacity: 1 }, { xPercent: 0, duration: panelDuration, ease: 'power4.out' }, panelInsertTime);
+
+      if (itemEls.length) {
+        const itemsStart = panelInsertTime + panelDuration * 0.15;
+        tl.to(itemEls, { yPercent: 0, rotate: 0, duration: 0.95, ease: 'power4.out', stagger: { each: 0.08, from: 'start' } }, itemsStart);
+        if (numberEls.length) {
+          tl.to(numberEls, { duration: 0.6, ease: 'power2.out', '--sm-num-opacity': 1, stagger: { each: 0.07, from: 'start' } }, itemsStart + 0.1);
+        }
+      }
+      if (socialTitle || socialLinks.length) {
+        const socialsStart = panelInsertTime + panelDuration * 0.4;
+        if (socialTitle) tl.to(socialTitle, { opacity: 1, duration: 0.5, ease: 'power2.out' }, socialsStart);
+        if (socialLinks.length) {
+          tl.to(socialLinks, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: { each: 0.08, from: 'start' } }, socialsStart + 0.04);
+        }
+      }
+      smOpenTl = tl;
+    }
   }
 
-  if (menuOpenBtn) menuOpenBtn.addEventListener('click', openMenu);
-  if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenu);
+  function closeMenu() {
+    if (!menuOverlay || !smPanel || !menuOpen) return;
+    menuOpen = false;
+    menuOverlay.removeAttribute('data-open');
+    menuOverlay.setAttribute('aria-hidden', 'true');
+    smPanel.setAttribute('aria-hidden', 'true');
+    if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'false');
+    if (menuOpenLabel) menuOpenLabel.textContent = 'MENU';
+
+    if (window.gsap) {
+      smOpenTl?.kill();
+      smCloseTween?.kill();
+      smCloseTween = window.gsap.to([...smPrelayers, smPanel], {
+        xPercent: -100,
+        duration: 0.34,
+        ease: 'power3.in',
+        overwrite: 'auto',
+      });
+    }
+  }
+
+  if (menuOpenBtn) {
+    menuOpenBtn.addEventListener('click', () => {
+      if (menuOpen) closeMenu();
+      else openMenu();
+    });
+  }
+  document.addEventListener('mousedown', (e) => {
+    if (!menuOpen || !smPanel || !menuOpenBtn) return;
+    if (!smPanel.contains(e.target) && !menuOpenBtn.contains(e.target)) {
+      closeMenu();
+    }
+  });
   document.querySelectorAll('[data-menu-link]').forEach((el) => el.addEventListener('click', closeMenu));
 
   const _h1 = [103,111,111,103,108,101,46,99,111,109];
