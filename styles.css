@@ -2082,7 +2082,6 @@ html[data-mode="dark"] .story__when { color: #D9C6C6; }
   transition: color 0.25s ease;
   display: inline-block;
   text-decoration: none;
-  padding-right: 2.2em;
 }
 
 .sm-panel-itemLabel {
@@ -2093,22 +2092,6 @@ html[data-mode="dark"] .story__when { color: #D9C6C6; }
 
 .sm-panel-item:hover {
   color: var(--sm-accent, #E2C074);
-}
-
-.sm-panel-list[data-numbering] .sm-panel-item::after {
-  counter-increment: smItem;
-  content: counter(smItem, decimal-leading-zero);
-  position: absolute;
-  top: 0.15em;
-  right: 0.4em;
-  font-size: 0.875rem;
-  font-weight: 500;
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  color: var(--sm-accent, #E2C074);
-  letter-spacing: 0.04em;
-  pointer-events: none;
-  user-select: none;
-  opacity: var(--sm-num-opacity, 0);
 }
 
 .sm-socials {
