@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="styles.css?v=27" />
 </head>
 <body>
   <!-- Video Preloader -->
@@ -25,11 +25,11 @@
   <!-- Fixed Header -->
   <header class="hdr" id="siteHeader">
     <div class="hdr__inner">
-      <button class="chip menu-btn" id="menuOpenBtn" type="button" aria-expanded="false" aria-controls="menuOverlay">
+      <button class="chip menu-btn" id="menuOpenBtn" type="button" aria-expanded="false" aria-controls="staggeredMenuPanel">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
         </svg>
-        <span>MENU</span>
+        <span id="menuOpenLabel">MENU</span>
       </button>
 
       <nav class="hdr__nav" aria-label="Primary navigation">
@@ -49,38 +49,50 @@
     </div>
   </header>
 
-  <!-- Full-Screen Menu Overlay -->
-  <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
-    <div class="menu-overlay__inner">
-      <div class="menu-overlay__top">
-        <span class="menu-overlay__brand">Smit</span>
-        <button class="chip menu-btn" id="menuCloseBtn" type="button">
-          <span>CLOSE</span>
-        </button>
-      </div>
-
-      <ol class="menu-overlay__list">
-        <li><a href="#home" data-menu-link><span class="num">01</span><span>Home</span></a></li>
-        <li><button type="button" data-door-open="video-photo"><span class="num">02</span><span>Videography &amp; Photography</span></button></li>
-        <li><button type="button" data-door-open="video-editing"><span class="num">03</span><span>Video Editing</span></button></li>
-        <li><button type="button" data-door-open="graphic-design"><span class="num">04</span><span>Graphic Design</span></button></li>
-        <li><button type="button" data-door-open="motion-graphics"><span class="num">05</span><span>Motion Graphics</span></button></li>
-        <li><button type="button" data-door-open="live-broadcasting"><span class="num">06</span><span>Live Broadcasting</span></button></li>
-        <li><button type="button" data-door-open="event-coverage"><span class="num">07</span><span>Event Coverage</span></button></li>
-        <li><button type="button" data-door-open="drone-shots"><span class="num">08</span><span>Drone Shots</span></button></li>
-        <li><button type="button" data-door-open="photo-editing"><span class="num">09</span><span>Photo Editing</span></button></li>
-        <li><a href="#about" data-menu-link><span class="num">10</span><span>My story</span></a></li>
-        <li><button type="button" data-open-hire><span class="num">11</span><span>Contact</span></button></li>
-      </ol>
-
-      <div class="menu-overlay__foot">
-        <div class="menu-overlay__time">Local time — <span id="menuClock">--:--</span></div>
-        <button class="pill pill--dark pill--arrow" type="button" data-open-hire>
-          <span class="pill__text">Hire me</span>
-          <span class="pill__badge" aria-hidden="true">→</span>
-        </button>
-      </div>
+  <!-- Staggered Left Menu Drawer (GSAP) -->
+  <div class="staggered-menu-wrapper fixed-wrapper" id="menuOverlay" data-position="left" aria-hidden="true" style="--sm-accent:#E2C074;">
+    <div class="sm-prelayers" id="smPrelayers" aria-hidden="true">
+      <div class="sm-prelayer" style="background:#26211f;"></div>
+      <div class="sm-prelayer" style="background:#E2C074;"></div>
+      <div class="sm-prelayer" style="background:#1c1919;"></div>
     </div>
+
+    <aside class="staggered-menu-panel" id="staggeredMenuPanel" aria-hidden="true">
+      <div class="sm-panel-inner">
+        <ul class="sm-panel-list" role="list" data-numbering="true">
+          <li class="sm-panel-itemWrap">
+            <a class="sm-panel-item" href="#home" data-menu-link aria-label="Go to home page"><span class="sm-panel-itemLabel">Home</span></a>
+          </li>
+          <li class="sm-panel-itemWrap">
+            <button type="button" class="sm-panel-item" data-door-open="video-editing" aria-label="Open Video Editing"><span class="sm-panel-itemLabel">Video Editing</span></button>
+          </li>
+          <li class="sm-panel-itemWrap">
+            <button type="button" class="sm-panel-item" data-door-open="photo-editing" aria-label="Open Photo Editing"><span class="sm-panel-itemLabel">Photo Editing</span></button>
+          </li>
+          <li class="sm-panel-itemWrap">
+            <button type="button" class="sm-panel-item" data-door-open="graphic-design" aria-label="Open Graphic Design"><span class="sm-panel-itemLabel">Graphic Design</span></button>
+          </li>
+          <li class="sm-panel-itemWrap">
+            <button type="button" class="sm-panel-item" data-door-open="motion-graphics" aria-label="Open Motion Graphics"><span class="sm-panel-itemLabel">Motion Graphics</span></button>
+          </li>
+          <li class="sm-panel-itemWrap">
+            <a class="sm-panel-item" href="#about" data-menu-link aria-label="Learn about Smit"><span class="sm-panel-itemLabel">My Story</span></a>
+          </li>
+          <li class="sm-panel-itemWrap">
+            <button type="button" class="sm-panel-item" data-open-hire aria-label="Get in touch"><span class="sm-panel-itemLabel">Contact</span></button>
+          </li>
+        </ul>
+
+        <div class="sm-socials" aria-label="Social links">
+          <h3 class="sm-socials-title">Connect</h3>
+          <ul class="sm-socials-list" role="list">
+            <li class="sm-socials-item"><a href="mailto:smit@example.com" class="sm-socials-link" data-menu-link>Email</a></li>
+            <li class="sm-socials-item"><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="sm-socials-link">Instagram</a></li>
+            <li class="sm-socials-item"><a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="sm-socials-link">YouTube</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- Section 1: Hero -->
@@ -535,6 +547,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script type="module" src="lanyard.js?v=1"></script>
-  <script src="script.js?v=31"></script>
+  <script src="script.js?v=32"></script>
 </body>
 </html>
