@@ -1485,6 +1485,10 @@
     modal.setAttribute('aria-hidden', 'false');
   }
   function closeAllModals() {
+    if (typeof destroyLanyard === 'function') {
+      destroyLanyard();
+      destroyLanyard = null;
+    }
     document.querySelectorAll('.modal').forEach((m) => {
       m.classList.remove('is-open');
       m.setAttribute('aria-hidden', 'true');
@@ -1501,53 +1505,24 @@
     });
   });
 
-  // 8. Ability Card Modal (Loader -> Ornate Collectible Card + 3D Tilt)
+  // 8. Ability Card Modal (Loader -> 3D Lanyard Card)
   const abilityBtn = document.getElementById('abilityBtn');
   const abilityModal = document.getElementById('abilityModal');
   const abilityLoader = document.getElementById('abilityLoader');
   const abilityLoaderBar = document.getElementById('abilityLoaderBar');
   const abilityLoaderPct = document.getElementById('abilityLoaderPct');
   const abilityCardWrap = document.getElementById('abilityCardWrap');
-  const tcgCard = document.getElementById('tcgCard');
+  const lanyardMount = document.getElementById('lanyardMount');
   let abilityTimer = null;
-  let rotX = 0;
-  let rotY = 0;
-  let targetRotX = 0;
-  let targetRotY = 0;
-  let spinStartX = 0;
-  let spinStartY = 0;
-  let startRotX = 0;
-  let startRotY = 0;
-  let isSpinningCard = false;
-  let spinRaf = null;
-
-  function tickCardRotation() {
-    rotX += (targetRotX - rotX) * 0.12;
-    rotY += (targetRotY - rotY) * 0.12;
-    if (tcgCard) {
-      tcgCard.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-    }
-    if (Math.abs(targetRotX - rotX) > 0.05 || Math.abs(targetRotY - rotY) > 0.05 || isSpinningCard) {
-      spinRaf = requestAnimationFrame(tickCardRotation);
-    } else {
-      spinRaf = null;
-    }
-  }
-
-  function startSpinLoop() {
-    if (!spinRaf) spinRaf = requestAnimationFrame(tickCardRotation);
-  }
+  let destroyLanyard = null;
 
   function openAbilityCardFlow() {
     if (!abilityModal) return;
     clearInterval(abilityTimer);
-    cancelAnimationFrame(spinRaf);
-    spinRaf = null;
-    rotX = 0;
-    rotY = 0;
-    targetRotX = 0;
-    targetRotY = 0;
-    if (tcgCard) tcgCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    if (typeof destroyLanyard === 'function') {
+      destroyLanyard();
+      destroyLanyard = null;
+    }
     if (abilityLoader) abilityLoader.hidden = false;
     if (abilityCardWrap) abilityCardWrap.classList.remove('is-visible');
     if (abilityLoaderBar) abilityLoaderBar.style.transform = 'scaleX(0)';
@@ -1564,6 +1539,15 @@
         setTimeout(() => {
           if (abilityLoader) abilityLoader.hidden = true;
           if (abilityCardWrap) abilityCardWrap.classList.add('is-visible');
+          if (lanyardMount && typeof window.mountSmitLanyard === 'function') {
+            destroyLanyard = window.mountSmitLanyard(lanyardMount);
+          } else if (lanyardMount) {
+            import('./lanyard.js?v=1').then((mod) => {
+              if (abilityModal.classList.contains('is-open')) {
+                destroyLanyard = mod.mountSmitLanyard(lanyardMount);
+              }
+            }).catch(() => {});
+          }
         }, 180);
       }
     }, 35);
@@ -1571,52 +1555,6 @@
 
   abilityBtn?.addEventListener('click', openAbilityCardFlow);
   document.querySelector('.fig__img')?.addEventListener('click', openAbilityCardFlow);
-
-  const abilityBackdrop = document.getElementById('abilityBackdrop');
-  let didDragCard = false;
-
-  abilityModal?.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.tcg-close') || !abilityCardWrap?.classList.contains('is-visible')) return;
-    isSpinningCard = true;
-    didDragCard = false;
-    spinStartX = e.clientX;
-    spinStartY = e.clientY;
-    startRotX = targetRotX;
-    startRotY = targetRotY;
-    abilityCardWrap?.classList.add('is-dragging');
-    startSpinLoop();
-  });
-
-  window.addEventListener('pointermove', (e) => {
-    if (isSpinningCard) {
-      const dx = e.clientX - spinStartX;
-      const dy = e.clientY - spinStartY;
-      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) didDragCard = true;
-      targetRotY = startRotY + dx * 0.22;
-      targetRotX = Math.max(-40, Math.min(40, startRotX - dy * 0.14));
-      startSpinLoop();
-      return;
-    }
-    if (tcgCard && abilityCardWrap?.classList.contains('is-visible')) {
-      const r = tcgCard.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
-      tcgCard.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-      tcgCard.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
-    }
-  });
-
-  const endCardSpin = (e) => {
-    if (!isSpinningCard) return;
-    isSpinningCard = false;
-    abilityCardWrap?.classList.remove('is-dragging');
-    if (!didDragCard && e.target === abilityBackdrop) {
-      closeAllModals();
-    }
-  };
-
-  window.addEventListener('pointerup', endCardSpin);
-  window.addEventListener('pointercancel', endCardSpin);
 
   // 9. 5-Step Hire Me Modal
   const hireModal = document.getElementById('hireModal');
