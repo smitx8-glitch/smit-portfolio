@@ -364,12 +364,10 @@
       smOpenTl?.kill();
       smCloseTween?.kill();
       const itemEls = Array.from(smPanel.querySelectorAll('.sm-panel-itemLabel'));
-      const numberEls = Array.from(smPanel.querySelectorAll('.sm-panel-list[data-numbering] .sm-panel-item'));
       const socialTitle = smPanel.querySelector('.sm-socials-title');
       const socialLinks = Array.from(smPanel.querySelectorAll('.sm-socials-link'));
 
       if (itemEls.length) gsap.set(itemEls, { yPercent: 140, rotate: 10 });
-      if (numberEls.length) gsap.set(numberEls, { '--sm-num-opacity': 0 });
       if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
       if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
 
@@ -385,9 +383,6 @@
       if (itemEls.length) {
         const itemsStart = panelInsertTime + panelDuration * 0.15;
         tl.to(itemEls, { yPercent: 0, rotate: 0, duration: 0.95, ease: 'power4.out', stagger: { each: 0.08, from: 'start' } }, itemsStart);
-        if (numberEls.length) {
-          tl.to(numberEls, { duration: 0.6, ease: 'power2.out', '--sm-num-opacity': 1, stagger: { each: 0.07, from: 'start' } }, itemsStart + 0.1);
-        }
       }
       if (socialTitle || socialLinks.length) {
         const socialsStart = panelInsertTime + panelDuration * 0.4;
