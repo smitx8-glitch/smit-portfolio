@@ -683,11 +683,13 @@ body.ready .fig { opacity: 1; transform: none; }
   line-height: 0.96;
   font-size: 2.5rem;
   margin: 0;
+  opacity: 0;
+  transform: translateX(-64px);
   clip-path: inset(-20% 100% -30% -6%);
-  transition: clip-path 1.8s cubic-bezier(0.65, 0, 0.25, 1) 0.1s;
+  transition: clip-path 1.4s cubic-bezier(0.22, 0.8, 0.24, 1) 0.1s, transform 1.2s cubic-bezier(0.22, 0.8, 0.24, 1) 0.1s, opacity 0.9s ease 0.1s;
 }
 
-.doors.in .paint { clip-path: inset(-20% -6% -30% -6%); }
+.doors.in .paint { clip-path: inset(-20% -6% -30% -6%); transform: translateX(0); opacity: 1; }
 @media (min-width: 640px) { .paint { font-size: 3.75rem; } }
 @media (min-width: 1024px) { .paint { font-size: 4.75rem; } }
 
@@ -1416,6 +1418,8 @@ body.ready .fig { opacity: 1; transform: none; }
 
 .doors.no-enter .paint {
   clip-path: inset(-20% -6% -30% -6%);
+  transform: none;
+  opacity: 1;
   transition: none;
 }
 
