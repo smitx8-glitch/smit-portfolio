@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=26" />
 </head>
 <body>
   <!-- Video Preloader -->
@@ -502,57 +502,11 @@
       </div>
     </div>
 
-    <!-- Step 2: Final Ornate Collectible Card -->
-    <div class="tcg-wrap" id="abilityCardWrap">
+    <!-- Step 2: 3D Hanging Lanyard Card -->
+    <div class="lanyard-modal-wrap" id="abilityCardWrap" role="dialog" aria-modal="true" aria-label="Smit Ability Lanyard Card">
       <button class="tcg-close" type="button" data-close-modal aria-label="Close">✕</button>
-      <div class="tcg-card" id="tcgCard" role="dialog" aria-modal="true" aria-labelledby="tcgName">
-        <div class="tcg-face tcg-front">
-          <div class="tcg-holo" aria-hidden="true"></div>
-          <div class="tcg-header">
-            <span class="tcg-name" id="tcgName">Smit</span>
-          </div>
-
-          <div class="tcg-portrait">
-            <div class="tcg-bokeh" aria-hidden="true"></div>
-            <img class="tcg-avatar tcg-avatar--photo" src="smit-portrait.png" alt="Portrait of Smit" decoding="async" draggable="false" />
-          </div>
-
-          <div class="tcg-ribbon" aria-hidden="true"><span></span></div>
-
-          <div class="tcg-stats">
-            <div class="tcg-row">
-              <span class="tcg-label">Video Editing</span>
-              <span class="tcg-pips" aria-label="95 out of 100"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></span>
-              <span class="tcg-val">95</span>
-            </div>
-            <div class="tcg-row">
-              <span class="tcg-label">Photo Editing</span>
-              <span class="tcg-pips" aria-label="90 out of 100"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></span>
-              <span class="tcg-val">90</span>
-            </div>
-            <div class="tcg-divider" aria-hidden="true"><span>◆</span></div>
-            <div class="tcg-row">
-              <span class="tcg-label">Graphic Design</span>
-              <span class="tcg-pips" aria-label="85 out of 100"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>
-              <span class="tcg-val">85</span>
-            </div>
-            <div class="tcg-row">
-              <span class="tcg-label">Motion Graphics</span>
-              <span class="tcg-pips" aria-label="85 out of 100"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>
-              <span class="tcg-val">85</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="tcg-face tcg-back" aria-hidden="true">
-          <div class="tcg-back__inner">
-            <div class="tcg-back__crest">◆</div>
-            <div class="tcg-back__name">SMIT</div>
-            <div class="tcg-back__sub">VISUAL CREATOR · 2026</div>
-            <div class="tcg-back__hint">Drag to spin 360°</div>
-          </div>
-        </div>
-      </div>
+      <div class="lanyard" id="lanyardMount"></div>
+      <div class="lanyard-hint">Drag, stretch, or click to flip</div>
     </div>
   </div>
 
@@ -580,6 +534,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=30"></script>
+  <script type="module" src="lanyard.js?v=1"></script>
+  <script src="script.js?v=31"></script>
 </body>
 </html>
